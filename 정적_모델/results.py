@@ -108,30 +108,32 @@ def overview(results_dir: Path) -> None:
     p = results_dir / "ledger.jsonl"
     if not p.exists():
         return
+    import numpy as np
     rows = [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
     latest = {}
     for r in rows:
         latest[r["run_id"]] = r
-    cols = ["acc_all", "descriptive_per_option", "explanatory_per_question",
-            "predictive_per_question", "counterfactual_per_question"]
+    sub = ["desc_count", "desc_exist", "desc_query_color", "desc_query_shape", "desc_query_material"]
+    mc = ["explanatory_per_question", "predictive_per_question", "counterfactual_per_question"]
+    has_mc = any(k in ((r.get("metrics") or {}).get("test") or {}) for r in latest.values() for k in mc)
+    test_cols = ["acc_all"] + sub + (mc if has_mc else [])
+    names = {"acc_all": "test 전체", "desc_count": "개수", "desc_exist": "존재", "desc_query_color": "색",
+             "desc_query_shape": "모양", "desc_query_material": "재질", "explanatory_per_question": "설명(문제)",
+             "predictive_per_question": "예측(문제)", "counterfactual_per_question": "반사실(문제)"}
+    head = ["run_id", "상태", "바꾼 값", "best epoch", "val 전체"] + [names[c] for c in test_cols] + ["활성 엣지", "배선 비용", "초"]
     lines = ["# 실험 결과 한눈에 보기", "",
              f"자동 생성 ({time.strftime('%Y-%m-%d %H:%M')}). 원본은 `ledger.jsonl`과 `runs/*.json`이다. "
              "정확도는 validation으로 고른 epoch의 값이고, test는 같은 가중치로 잰 값이다.", "",
-             "## 실행별", "",
-             "| run_id | 상태 | 바꾼 값 | best epoch | val 전체 | test 전체 | test 서술 | test 설명(문제) | "
-             "test 예측(문제) | test 반사실(문제) | 활성 엣지 | 배선 비용 | 초 |",
-             "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+             "## 실행별", "", "| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     for r in latest.values():
-        m = r.get("metrics", {})
+        m = r.get("metrics", {}) or {}
         t = m.get("test", {}) or {}
         st = r.get("structure", {}) or {}
         ch = ", ".join(f"{k}={v}" for k, v in r.get("changed", {}).items()) or "(기준)"
-        lines.append("| " + " | ".join([
-            r["run_id"], r.get("status", ""), ch, _fmt(m.get("best_epoch")),
-            _fmt((m.get("val") or {}).get("acc_all")), _fmt(t.get(cols[0])), _fmt(t.get(cols[1])),
-            _fmt(t.get(cols[2])), _fmt(t.get(cols[3])), _fmt(t.get(cols[4])),
-            _fmt(st.get("edges_active")), _fmt(st.get("wiring_cost")), _fmt(r.get("seconds"))]) + " |")
-    # grouped mean ± sd over seeds (same config except seed)
+        cells = [r["run_id"], r.get("status", ""), ch, _fmt(m.get("best_epoch")),
+                 _fmt((m.get("val") or {}).get("acc_all"))] + [_fmt(t.get(c)) for c in test_cols] + [
+                 _fmt(st.get("edges_active")), _fmt(st.get("wiring_cost")), _fmt(r.get("seconds"))]
+        lines.append("| " + " | ".join(cells) + " |")
     groups = {}
     for r in latest.values():
         if r.get("status") != "ok":
@@ -139,18 +141,14 @@ def overview(results_dir: Path) -> None:
         key = (r["experiment"], json.dumps({k: v for k, v in r.get("changed", {}).items() if k != "seed"},
                                            sort_keys=True, ensure_ascii=False))
         groups.setdefault(key, []).append(r)
-    lines += ["", "## 조건별 (seed 평균 ± SD)", "",
-              "| 실험 | 조건 | n | val 전체 | test 전체 | test 설명(문제) | test 반사실(문제) |",
-              "|---|---|---|---|---|---|---|"]
-    import numpy as np
+    ghead = ["실험", "조건", "n", "val 전체"] + [names[c] for c in test_cols]
+    lines += ["", "## 조건별 (seed 평균 ± SD)", "", "| " + " | ".join(ghead) + " |", "|" + "---|" * len(ghead)]
+
+    def ms(rs, split, key):
+        v = np.array([((r["metrics"].get(split) or {}).get(key, np.nan)) for r in rs], float)
+        v = v[~np.isnan(v)]
+        return "" if not len(v) else (f"{v.mean():.4f} ± {v.std(ddof=1):.4f}" if len(v) > 1 else f"{v[0]:.4f}")
     for (exp, cond), rs in sorted(groups.items()):
-        def ms(get):
-            v = np.array([get(r) for r in rs], float)
-            v = v[~np.isnan(v)]
-            return "" if not len(v) else (f"{v.mean():.4f} ± {v.std(ddof=1):.4f}" if len(v) > 1 else f"{v[0]:.4f}")
-        lines.append(f"| {exp} | {cond} | {len(rs)} | "
-                     f"{ms(lambda r: (r['metrics'].get('val') or {}).get('acc_all', np.nan))} | "
-                     f"{ms(lambda r: (r['metrics'].get('test') or {}).get('acc_all', np.nan))} | "
-                     f"{ms(lambda r: (r['metrics'].get('test') or {}).get('explanatory_per_question', np.nan))} | "
-                     f"{ms(lambda r: (r['metrics'].get('test') or {}).get('counterfactual_per_question', np.nan))} |")
-    (results_dir / "RESULTS.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        lines.append("| " + " | ".join([exp, cond, str(len(rs)), ms(rs, "val", "acc_all")]
+                                       + [ms(rs, "test", c) for c in test_cols]) + " |")
+    (results_dir / "RESULTS.md").write_text(chr(10).join(lines) + chr(10), encoding="utf-8")

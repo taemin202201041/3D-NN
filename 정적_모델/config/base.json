@@ -14,15 +14,15 @@
     "encoder": "none (annotation = refined image output)",
     "train_scenes": [
       0,
-      9000
+      2000
     ],
     "val_scenes": [
-      9000,
-      10000
+      2000,
+      2500
     ],
     "test_scenes": [
-      10000,
-      15000
+      2500,
+      3000
     ],
     "frames": 128,
     "steps": 25,
@@ -30,10 +30,7 @@
     "slots": 6,
     "mask_offscreen": true,
     "question_types": [
-      "descriptive",
-      "explanatory",
-      "predictive",
-      "counterfactual"
+      "descriptive"
     ],
     "question_encoding": "program_token_counts",
     "question_at": "start",
