@@ -1,110 +1,145 @@
-# CLEVRER seRNN — 팀원 공유용 모델 (초기 버전)
+# 3차원 공간 배치 순환 신경망의 차원 비교 — CLEVRER 다중과제 추론
 
-CLEVRER의 주석·질문을 입력으로 받아 공간 배치 RNN(seRNN)을 학습하고, 답을 채점하고, 결과를 **JSON(실행 1회) + JSONL(누적 기록)**으로 남기는 코드다. 실험요인은 모두 **초기값**만 들어 있다. 각자 맡은 요인을 실험 파일에서 바꿔 가며 돌리면 된다.
+## 프로젝트 요약
 
-| 폴더 | 누가 쓰나 | 좌표 |
+은닉 뉴런을 공간 좌표에 놓고 거리·통신 벌점으로 학습하는 순환 신경망(seRNN)에서, 같은 수의 뉴런을 **3D 격자**에 놓는 것과 **2D 판**에 놓는 것이 추론 성능과 연결 구조를 어떻게 바꾸는지 비교한다. 과제는 물리 영상 질의응답 데이터셋 CLEVRER의 네 가지 질문 유형을 한 모델로 함께 푸는 다중과제 추론이다. 조건마다 같은 seed의 3D와 2D를 짝지어 비교한다.
+
+| 항목 | 내용 |
+|---|---|
+| 상태·기간 | 진행 중 · 2026-10 ~ |
+| 유형·주요 기술 | 딥러닝 연구 · Python, TensorFlow 2.18 / Keras 3, NumPy, SciPy |
+| 팀·내 역할 | 4인 팀 · 정적 좌표(좌표 고정) 실험의 설계·구현·분석을 맡았다. 동적 좌표 실험은 다른 팀원이 맡았다 |
+| 성과·공개 | 없음 (중간발표 준비 중) |
+| 데모 | 로컬 실행 ([실행 방법](#실행-방법)) |
+
+## 문제와 목표
+
+- **질문:** 같은 은닉 뉴런 수를 3D 격자(예: `5×5×4`)에 놓으면 2D 판(`10×10`)에 놓을 때보다 다중과제 추론을 더 잘하는가? 연결 구조는 어떻게 달라지는가?
+- **배경:** 공간 배치 RNN 선행 연구는 3D만 쓰거나(seRNN 원 논문) 2D만 쓴다(Growing Brains). 같은 순환 신경망에서 **차원만 바꿔 비교한 연구는 찾지 못했다.** 3D는 같은 노드 수에서 노드 사이 경로가 짧다(뉴런 100개 기준 가장 먼 두 노드 사이 18칸 대 11칸).
+- **가설:** 경로가 짧은 3D는 정보를 여러 단계에 걸쳐 모아야 하는 인과 추론에서 연결이 더 효율적으로 만들어질 것이다.
+- **성공 기준:** 같은 seed끼리 짝지은 3D − 2D 차이와 그 검정(조건당 seed 10개). 정확도와 구조 지표(모듈성, 거리–가중치 상관, 활성 연결 수)를 따로 보고한다.
+- **범위:** 영상 인식은 다루지 않는다. CLEVRER 주석(물체 위치·속도·충돌)을 인식이 끝난 결과로 보고 입력으로 쓴다. 순환층의 추론만 비교하려는 것이다.
+- **베이스라인:** ① 같은 뉴런 수의 2D 배치 ② 뉴런 사이 연결을 막은 "자기연결만" 모델 ③ 가장 흔한 답만 고르는 다수결(0.426).
+
+## 주요 기능과 사용 예
+
+1. CLEVRER 주석과 질문을 입력 배열로 바꾼다(영상당 25 frame, 물체 6개 × 특징 37개 + 질문 풀이 단계 단어 개수).
+2. 뉴런을 2D·3D 격자에 놓고, 거리·통신 벌점을 더해 학습한다.
+3. 차원, 벌점 세기, 가지치기, 입출력 노드, 연결 구조, 동적 좌표 등 실험 요인을 JSON 설정 파일로 바꿔 돌린다.
+4. 실행마다 설정·정확도·구조 지표를 JSON으로 남기고, 모든 실행을 JSONL에 누적한다. 같은 설정은 다시 돌리지 않는다.
+
+```text
+영상 주석 (25 step × 222) + 질문 (98) → 순환층 (뉴런을 2D/3D 공간에 배치) → 답 23칸 중 하나
+                                         └ 손실 = 교차 엔트로피 + γ·Σ|W|·D·C (거리 D, 통신량 C)
+```
+
+![같은 노드 100개를 2D 10×10 판과 3D 5×5×4 상자에 놓았을 때 가장 먼 두 노드 사이 경로: 2D 18칸, 3D 11칸](docs/images/layout_2d_3d.png)
+
+## 구조와 기술 선택
+
+| 구성 요소 | 파일 | 맡은 역할·선택 이유 |
 |---|---|---|
-| [정적_모델/](정적_모델/) | 정적 실험요인 담당 | 이웃 간격 1인 격자에 고정 |
-| [동적_모델/](동적_모델/) | 동적 실험요인 담당 | 같은 격자에서 출발해 학습 중 움직임 |
+| 입력(영상) | `perception.py` | 주석을 인식 결과로 가정한다. 인코더 성능이 2D/3D 비교에 섞이지 않게 하려는 것이다. 실제 영상을 쓰려면 `ImagePerception.perceive()`만 채우면 된다 |
+| 입력(질문) | `questions.py` | 질문 문장 대신 데이터셋이 주는 풀이 단계(program) 단어의 개수를 쓴다 |
+| 순환층 | `model.py` | 단순 RNN(ReLU). 연결 하나에 가중치가 하나라 "이 연결의 거리 비용"을 바로 정의할 수 있다(LSTM은 연결마다 가중치 4개) |
+| 공간 벌점 | `model.py` | seRNN의 거리 × 통신량 벌점. 거리는 평균 1로 정규화해 2D와 3D의 거리 크기 차이를 지운다 |
+| 배치 | `layout.py`, `topology.py` | 격자·무작위·군집 배치, gateway·bridges 연결 구조. 동적 모델은 좌표 학습·자리 교환·재배치 |
+| 실행·기록 | `run.py`, `results.py` | 설정 해시로 실행 이름을 만들고, 끝난 실행은 건너뛴다 |
 
-두 폴더는 `layout.py`(좌표)와 `config/`만 다르고, 나머지 코드는 같다.
+설계 결정: [docs/decisions/](docs/decisions/)
 
-## 1. 준비
+## 저장소 구조
+
+| 경로 | 무엇이 있나 |
+|---|---|
+| `src/정적_모델/` | 좌표를 격자에 고정한 모델 코드와 설정 예시 |
+| `src/동적_모델/` | 좌표가 학습 중 움직이는 모델 코드와 설정 예시 (`layout.py`·`config/`만 다름) |
+| `src/README.md` | 코드 준비·실행 방법, 실험 요인 키 목록, 결과 파일 형식 |
+| `experiments/` | 실험 묶음 목록과 조건 |
+| `docs/plan/` | 연구 계획 |
+| `docs/decisions/` | 설계 결정 기록 |
+| `docs/meetings/` | 회의 결정 사항 |
+| `docs/notes/` | 모델 작동 원리, 차원별 이점 조사 |
+| `references/` | 참고 논문 목록 (원문은 재배포하지 않음) |
+| `data/` | 데이터 카드 (데이터 자체는 포함하지 않음) |
+| `local/` | 로컬 전용 (저장소에 올라가지 않음) |
+
+## 실행 방법
+
+### 요구 환경
+
+- Python 3.11, TensorFlow 2.18, Keras 3 (`requirements.txt`)
+- CPU로 동작한다. GPU(Colab 등)에서도 그대로 돈다
+- 데이터: CLEVRER 공식 train·validation의 질문 파일 2개와 주석 폴더 15개
+
+### 설치와 실행
 
 ```bash
-pip install -r requirements.txt        # TensorFlow 2.18, Keras 3, numpy, scipy
+git clone https://github.com/calico-cat17/DeepLearning-research
+cd DeepLearning-research
+pip install -r requirements.txt
+
+# config/base.json의 paths.clevrer_root를 데이터 위치로 고친 뒤
+cd src/정적_모델
+python run.py --exp config/e00_smoke.json            # 점검 (장면 2%, 2 epoch)
+python run.py --exp config/e01_example_static.json   # 3D 대 2D 예시 실험
 ```
 
-`정적_모델/config/base.json`과 `동적_모델/config/base.json`의 `paths`를 각자 데이터 위치에 맞게 고친다.
+자세한 사용법: [src/README.md](src/README.md)
 
-```json
-"paths": {
-  "clevrer_root": "../data/clevrer",   // CLEVRER 폴더 (이 config가 있는 모델 폴더 기준 상대 경로, 또는 절대 경로)
-  "questions_dir": "questions",        // clevrer_root 아래 train.json·validation.json이 있는 폴더
-  "annotations_dir": "annotations",    // clevrer_root 아래 annotation_00000-01000/ … annotation_14000-15000/ 이 있는 폴더
-  "cache_dir": "cache",                // 입력 캐시(처음 실행 때 약 2분 걸려 자동 생성, 약 170MB)
-  "results_dir": "results"             // 결과 JSON·JSONL이 쌓이는 곳
-}
-```
+## 결과와 평가
 
-필요한 데이터는 공식 train(영상 0–9999)과 validation(영상 10000–14999)의 **질문 파일 2개**(`train.json`, `validation.json`)와 **주석 폴더 15개**다. 기준 분할은 영상 0–2999만 쓰지만, 캐시는 다른 분할로 바꿔 쓸 수 있도록 전체로 한 번 만든다. 영상(mp4)은 쓰지 않는다. 경로가 틀리면 빠진 파일 목록을 보여 주며 멈춘다.
+평가 정확도는 공식 validation 영상 10000–14999의 4유형 질문 전체(선택지 단위 포함 표본 125,852개)에서 잰다. epoch은 검증(영상 9000–9999)으로만 고른다. 학습은 영상 0–8999, 60 epoch, γ = 0.03이다.
 
-## 2. 실행
+| 지표 | 비교 | 결과 | 표본·조건 | 측정일 |
+|---|---|---|---|---|
+| 평가 정확도 | 3D `5×5×4` 대 2D `10×10` | 0.705 대 0.714 (3D − 2D = −0.009, p = 0.10) | 뉴런 100개, seed 3개 | 2026-11-11 |
+| 평가 정확도 | 3D `4×4×4` 대 2D `8×8` | 0.698 대 0.696 (+0.002, p = 0.51) | 뉴런 64개, seed 10개 | 2026-11-14 |
+| 평가 정확도 | 완전연결 대 자기연결만 (3D) | 0.698 대 0.670 (+0.028, p < 0.001) | 뉴런 64개, seed 10개 | 2026-11-14 |
+| 모듈성 Q | 3D 대 2D | 0.165 대 0.203 (10개 seed 모두 2D가 높음, p = 0.0002) | 뉴런 64개, seed 10개 | 2026-11-14 |
+| 거리–가중치 상관 | 3D 대 2D | −0.26 대 −0.35 (10개 seed 모두 2D가 더 강함, p = 0.0001) | 뉴런 64개, seed 10개 | 2026-11-14 |
 
-```bash
-cd 정적_모델                                          # 또는 동적_모델
-python run.py --exp config/e00_smoke.json             # 점검(장면 2%, 2 epoch, 1-2분). 'done in'이 나오면 정상
-python run.py --exp config/e01_example_static.json --dry-run   # 돌릴 실행 목록만 보기
-python run.py --exp config/e01_example_static.json    # 실험 실행 (끝난 실행은 건너뜀)
-bash run_queue.sh config/a.json config/b.json         # 여러 실험을 차례로. 실행마다 새 프로세스(오래 돌면 느려지는 문제 방지)
-python run.py --set layout.dim=2 --name d2_test       # 기준 설정에서 값만 바꿔 1회
-python run.py --overview                              # results/RESULTS.md 다시 만들기
-```
+- **확인된 것:**
+  - 기본 조건에서 정확도는 차원과 관계없다.
+  - 뉴런 사이 연결은 추론에 필요하다.
+  - 연결 구조는 차원에 따라 분명히 다르다. 2D에서 모듈 구조가 더 뚜렷하고, 먼 연결일수록 약해지는 경향이 더 강하다.
+- **확인되지 않은 것:** 연결이 정확도를 크게 좌우하는 조건(입출력 노드 제한, 강한 가지치기)에서 3D가 유리한지. seed 3개로 본 신호는 있었지만 흔들림 안에 있어, seed 10개로 확인하고 있다.
+- 결과는 연구용 로컬 코드로 측정했다. `src/`는 팀 공유용으로 정리한 버전이며 기본 데이터 분할(영상 0–2999)이 위 결과의 분할과 다르다.
 
-- **실험 파일** (`config/*.json`): `set`은 모든 실행에 적용할 값, `variants`는 비교할 조건 목록, `seeds`는 seed 목록이다. 조건 × seed 수만큼 실행된다. 예시: `config/e01_example_*.json`.
-- **값 바꾸는 법:** 점(.)으로 이어진 키를 쓴다. 예: `"model.activation": "tanh"`, `"layout.dynamic.method": "swap"`.
-- **소요 시간:** 기준 분할(학습 영상 2,000개)에서 CPU 6코어 기준 60 epoch 1회 몇 분 수준(정확한 값은 첫 실행 JSON의 `seconds`).
-- **GPU(Colab 등):** 그대로 돈다. 공간 벌점의 행렬 지수 때문에 XLA 컴파일은 꺼 두었다(`jit_compile=False`).
+## 데이터
 
-## 3. 모델 (초기값)
+- **출처:** CLEVRER (Yi et al., ICLR 2020). 물체 충돌을 담은 합성 영상 20,000개와 질문 약 30만 개다. 질문 유형은 서술형·설명형·예측형·반사실형 네 가지다.
+- **사용 범위:** 공식 train(영상 0–9999)과 validation(10000–14999)의 주석·질문. 공식 test는 정답이 공개되지 않아 쓰지 않는다. 영상(mp4)은 쓰지 않는다.
+- **분할:** 영상 단위로 나눈다(같은 영상의 질문은 한 구간에만 들어간다).
+- **재배포:** 데이터는 저장소에 넣지 않는다. 받는 방법은 [data/README.md](data/README.md)에 있다.
 
-| 단계 | 내용 |
-|---|---|
-| 입력 ① 영상 | 영상당 25 frame 균등 추출. frame마다 물체 6칸 × 특징 37개(위치·속도·회전·각속도, 화면 안 여부, 충돌 여부·상대·위치, 존재, 색·재질·모양). **CLEVRER 주석 = 이미지 정제 결과로 가정**한다. 실제 영상을 쓰려면 `perception.py`의 `ImagePerception.perceive()`만 채우면 된다 |
-| 입력 ② 질문 | 풀이 단계(program) 단어 개수 98칸. 첫 frame부터 매 step 함께 넣음 |
-| 순환층 | 뉴런 100개, ReLU, 방향 있는 엣지, **처음엔 모든 노드 완전연결**(10,000개, 자기연결 포함), orthogonal 초기화, 입력 잡음 0.05 |
-| 배치 | 3D `5×5×4`(또는 2D `10×10`), 이웃 간격 1, 거리는 평균 1로 정규화 |
-| 공간 벌점 | γ Σ\|W\|·D·C (C는 ε 안정화), γ = 0.03 |
-| 출력 | 답 23칸 중 하나(서술형 21종 + 객관식용 맞다/틀리다 2칸. 서술형만 쓰면 뒤 2칸은 정답으로 나오지 않음) |
-| 학습 | Adam 1e-3, clipnorm 1.0, batch 256, 60 epoch, 검증 최고 epoch 선택 |
-| 분할 | 영상 단위로 학습 0–1999(서술형 질문 21,994개), 검증 2000–2499(5,498개, epoch 선택), 평가 2500–2999(5,498개, 매 실행 채점) |
-| 질문 | 서술형만(개수·존재·색·모양·재질, 정답 21종). 다른 유형을 쓰려면 `data.question_types`에 추가 |
+## 기여와 사용한 도구
 
-## 4. 실험요인 (JSON 키 · 초기값 · 바꿔 볼 수 있는 값)
+- **직접 한 것:** 공유 모델 코드(`src/`) 작성, 정적 좌표 실험 설계·실행·분석, 문서 작성.
+- **함께 한 것:** 연구 주제·고정 조건·실험 요인은 팀 회의에서 정했다. 동적 좌표 실험은 다른 팀원이 담당한다.
+- **가져다 쓴 것:** TensorFlow/Keras, NumPy, SciPy. 공간 벌점 식은 Achterberg et al. (2023)의 seRNN을 따랐다. 데이터는 CLEVRER.
 
-### 공통 (두 폴더 모두)
+## 한계와 알려진 문제
 
-| 요인 | JSON 키 | 초기값 | 바꿀 수 있는 값 |
-|---|---|---|---|
-| 공간 차원 | `layout.dim` | 3 | 2, 3 |
-| 배치 형식 | `layout.kind` | grid | grid, random, cluster |
-| 거리 정규화 | `layout.distance_norm` | mean1 | mean1, none(실제 거리) |
-| 공간 벌점 세기 | `reg.gamma` | 0.03 | 0 이상 (예: 0, 0.01, 0.1) |
-| 공간 벌점 형태 | `reg.form` | dc | dc(거리×통신량), c(통신량만), d(거리만), l1, none |
-| 연결 구조 | `model.topology` | full | full, gateway, bridges (`model.topology_cfg`: clusters 4, gateways 2, bridges 1) |
-| 자기연결만 | `model.autapse_only` | false | true(뉴런 간 연결 금지, 대조용) |
-| 입출력 노드 | `model.io` | all | all, restricted(반대 면 25개씩) |
-| 활성화 함수 | `model.activation` | relu | relu, tanh, softplus 등 Keras 활성화 이름 |
-| 과거 정보 반영 | `model.lags`, `model.leak_alpha` | 1, null | lag 2·3, α 0–1 |
-| 답 후보 범위 | `model.answer_mask` | false | true(질문 유형에 맞는 답만) |
-| epoch | `train.epochs` | 60 | 정수 |
-| 배치 크기 | `train.batch` | 256 | 정수 |
-| 가지치기 | `prune.method`, `prune.keep_ratio`, `prune.retrain_epochs`, `prune.from_run` | none, 1.0, 0, null | magnitude, random, set / 0–1 / 재학습 epoch / 출발 가중치(`match:<실험명>` = 같은 seed·차원의 dense 실행) |
-| seed | `seed` 또는 실험 파일 `seeds` | 1 | 정수 |
+- **seed 3개 실험은 차원 효과를 판단하기에 부족했다.** 같은 seed의 3D − 2D 차이는 표준편차 약 0.009로 흔들린다. seed 3개로는 0.03보다 작은 차이를 구분하지 못한다. 그래서 seed 10개로 다시 확인하고 있다.
+- **학습 데이터가 적으면 과적합된다.** 영상 2,000개로 학습하면 학습 − 검증 차이가 0.13–0.24로 커지고, 뉴런 사이 연결의 이득도 사라진다. 구조 비교에는 영상 9,000개 분할을 쓴다.
+- **영상 인식을 다루지 않는다.** 주석을 입력으로 쓰므로 실제 영상에서의 성능은 알 수 없다.
+- **ReLU 순환층의 손실 폭주:** 학습이 길어지면 일부 표본에서 손실 평균이 폭주한다. 정확도에는 영향이 거의 없어 손실은 중앙값으로 비교한다. softplus로 바꾸면 사라진다.
 
-### 동적 모델 전용 (`layout.dynamic.*`)
+## 품질·라이선스
 
-| 요인 | JSON 키 | 초기값 | 바꿀 수 있는 값 |
-|---|---|---|---|
-| 좌표 이동 방식 | `layout.dynamic.method` | position | position(좌표 학습), swap(관련 큰 노드끼리 자리 교환), both, relayout(조금 학습 → 한 번 재배치 → 고정) |
-| 좌표 학습률 | `layout.dynamic.coord_lr` | 0.01 | 0보다 큰 값 |
-| 이동 시작 epoch | `layout.dynamic.open_epoch` | 10 | 1 이상 (relayout은 이 epoch 끝에 재배치) |
-| 반발 세기 · 거리 | `layout.dynamic.repulsion`, `min_dist` | 0.01, 0.5 | 뉴런이 한 점으로 뭉치지 않게 |
-| epoch당 자리 교환 수 | `layout.dynamic.swaps_per_epoch` | 10 | 정수 |
+- 자동 시험은 아직 없다. 점검용 설정(`config/e00_smoke.json`)으로 전체 흐름이 도는지 확인한다.
+- 데이터, 가중치, 팀원 실명은 저장소에 넣지 않는다.
+- 프로젝트 라이선스: 미정.
 
-## 5. 결과
+## 다음 단계
 
-| 파일 | 내용 |
-|---|---|
-| `results/runs/<run_id>.json` | 실행 1회 전체: 설정, 기준과 달라진 값(`changed`), 데이터, 모델, 손실(과제·벌점, 표본별 중앙값), 정확도(전체·유형별·문제 단위·하위 유형), 구조(엣지 수, 배선 비용, 모듈성 등), epoch별 기록 |
-| `results/ledger.jsonl` | 모든 실행이 한 줄씩 쌓인다. 지우지 않는다 |
-| `results/RESULTS.md` | 실행별 표 + 조건별 seed 평균 표 |
-| `results/weights/` | 고른 epoch의 가중치. 동적 모델은 `results/coords/`에 최종 좌표도 저장 |
+- [ ] 뉴런 64개, seed 10개: 입출력 노드 제한·강한 가지치기에서 3D − 2D 확인
+- [ ] 뉴런 256개(3D `8×8×4` 대 2D `16×16`): 노드가 많을수록 3D와 2D의 경로 차이가 커지므로 같은 조건을 다시 확인
+- [ ] 판단에 쓸 주 지표를 실험 전에 정해 두기
 
-- `run_id` = 실험명 + 조건 이름 + seed + 설정 해시다. 같은 설정이면 어느 컴퓨터에서 돌려도 같은 `run_id`가 된다.
-- **결과 공유:** `results/` 폴더(또는 `ledger.jsonl`과 `runs/`)를 압축해서 보낸다. 받은 쪽은 `python merge_results.py <zip 또는 폴더>`로 합친다.
+## 참고 자료
 
-## 6. 주의
-
-- 학습이 길어지면 ReLU 순환층의 일부 표본에서 평균 손실이 폭주할 수 있다. 정확도에는 영향이 거의 없으니, 손실은 `metrics.loss.per_sample.median`으로 비교한다.
-- 평가 데이터는 매 실행 채점하지만, epoch 선택은 검증(2000–2499)으로만 한다.
+- Achterberg et al. (2023). Spatially-embedded recurrent neural networks reveal widespread links between structural and functional neuroscience findings. *Nature Machine Intelligence* 5. — 기준 모델과 공간 벌점
+- Yi et al. (2020). CLEVRER: Collision Events for Video Representation and Reasoning. *ICLR 2020*. — 데이터셋
+- 전체 목록: [references/README.md](references/README.md)

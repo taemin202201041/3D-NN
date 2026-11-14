@@ -1,0 +1,17 @@
+# 파이썬 임시 파일
+__pycache__/
+*.pyc
+
+# 로컬 전용 (데이터, 개인 메모, 실험 결과 원본 등)
+local/
+
+# 데이터셋은 각자 보관한다 (CLEVRER 원본은 재배포하지 않음)
+src/data/
+src/**/cache/
+
+# 가중치·좌표 파일은 올리지 않는다. 결과 JSON(runs/, ledger.jsonl, RESULTS.md)은 올려도 된다
+src/**/results/weights/
+src/**/results/coords/
+
+# 환경 변수
+.env
