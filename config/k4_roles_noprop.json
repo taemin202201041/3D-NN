@@ -1,0 +1,88 @@
+{
+ "experiment": "k4_roles_noprop",
+ "description": "군집 역할 유도 (PropNet 없음, k2/k3와 같은 조건, 정사면체 꼭짓점 군집 4개 x 25, 입력 인코더 k1 고정, 120 에포크). A io_split: 영상 입력은 C0, 질문 입력은 C1, 답은 C3에서만 읽음. B gate: 질문이 군집마다 0-1 문을 정함(질문마다 적은 군집, 배치 전체로는 고르게). C aux: 군집마다 보조 과제(C0 물체 수, C1 색, C2 가장 빠른 속도, C3 가장 가까운 두 물체 거리). D cross: 군집 사이 연결 비용 3배. E2 role_swap: 에포크마다 노드 역할(끄면 유형별로 얼마나 손해인지, 1차 근사)을 재서 역할이 다른 군집에 더 가까운 노드끼리 맞바꿈, 스왑 수는 끝으로 갈수록 0. A-D는 정적(이동 없음). B_gate_strong: B와 같고 질문마다 적은 군집을 쓰게 하는 벌점만 0.3.",
+ "set": {
+  "data.perception": "nsdr",
+  "data.encoder": "NS-DR stage I+II outputs (proposals + PropNet predictions)",
+  "data.steps": 38,
+  "data.question_encoding": "word_seq",
+  "model.q_encoder": "mean_embed",
+  "data.question_types": [
+   "descriptive",
+   "explanatory",
+   "predictive",
+   "counterfactual"
+  ],
+  "data.train_scenes": [
+   0,
+   10000
+  ],
+  "data.val_scenes": [
+   10000,
+   12500
+  ],
+  "data.test_scenes": [
+   12500,
+   15000
+  ],
+  "model.answer_mask": true,
+  "train.select": "val_mean",
+  "train.epochs": 120,
+  "layout.dynamic.method": "fixed",
+  "layout.dynamic.open_epoch": 1,
+  "data.nsdr_question": "text",
+  "train.weight_decay": 0.0001,
+  "model.q_split": true,
+  "model.slot_wordemb": true,
+  "model.tokmatch": 8,
+  "model.slot_q": 64,
+  "data.nsdr_ours": "our_preds",
+  "data.nsdr_source": "proposals",
+  "model.frontend_from": "match:k1_pool_noprop",
+  "model.leak_alpha": 0.5,
+  "layout.kind": "tetra_clusters",
+  "reg.gamma": 0.03,
+  "layout.dynamic.min_dist": 0.5,
+  "layout.dynamic.repulsion": 0.01
+ },
+ "variants": [
+  {
+   "name": "A_io_split",
+   "layout.dynamic.method": "fixed",
+   "model.cluster_role": "io_split"
+  },
+  {
+   "name": "B_gate",
+   "layout.dynamic.method": "fixed",
+   "model.cluster_role": "gate",
+   "model.gate_ent": 0.05,
+   "model.gate_bal": 1.0
+  },
+  {
+   "name": "B_gate_strong",
+   "layout.dynamic.method": "fixed",
+   "model.cluster_role": "gate",
+   "model.gate_ent": 0.3,
+   "model.gate_bal": 1.0
+  },
+  {
+   "name": "C_aux",
+   "layout.dynamic.method": "fixed",
+   "model.cluster_role": "aux",
+   "model.cl_aux": 0.1
+  },
+  {
+   "name": "D_cross",
+   "layout.dynamic.method": "fixed",
+   "reg.cross_factor": 3.0
+  },
+  {
+   "name": "E2_role_swap",
+   "layout.dynamic.method": "role_swap",
+   "layout.dynamic.swaps_per_epoch": 10
+  }
+ ],
+ "seeds": [
+  38
+ ]
+}

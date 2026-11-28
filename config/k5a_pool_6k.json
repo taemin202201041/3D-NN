@@ -1,0 +1,55 @@
+{
+ "experiment": "k5a_pool_6k",
+ "description": "6천 분할(학습 0-3999 / 검증 4000-4999 / 평가 5000-5999), PropNet 없음, 어휘는 학습 구간 단어만. 1단계: 입력부 사전학습(풀링 코어, 학습률 0.001, 120 에포크).",
+ "set": {
+  "data.perception": "nsdr",
+  "data.encoder": "NS-DR stage I+II outputs (proposals + PropNet predictions)",
+  "data.steps": 38,
+  "data.question_encoding": "word_seq",
+  "model.q_encoder": "mean_embed",
+  "data.question_types": [
+   "descriptive",
+   "explanatory",
+   "predictive",
+   "counterfactual"
+  ],
+  "data.train_scenes": [
+   0,
+   4000
+  ],
+  "data.val_scenes": [
+   4000,
+   5000
+  ],
+  "data.test_scenes": [
+   5000,
+   6000
+  ],
+  "model.answer_mask": true,
+  "train.select": "val_mean",
+  "train.epochs": 120,
+  "layout.dynamic.method": "fixed",
+  "layout.dynamic.open_epoch": 1,
+  "data.nsdr_question": "text",
+  "train.weight_decay": 0.0001,
+  "model.q_split": true,
+  "model.slot_wordemb": true,
+  "model.tokmatch": 8,
+  "model.slot_q": 64,
+  "data.nsdr_ours": "our_preds",
+  "data.nsdr_source": "proposals",
+  "layout.dynamic.min_dist": 0.5,
+  "layout.dynamic.repulsion": 0.01,
+  "data.vocab_from_train": true
+ },
+ "variants": [
+  {
+   "name": "pool",
+   "model.cell": "pool",
+   "reg.form": "none"
+  }
+ ],
+ "seeds": [
+  38
+ ]
+}

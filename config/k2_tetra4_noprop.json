@@ -1,0 +1,73 @@
+{
+ "experiment": "k2_tetra4_noprop",
+ "description": "PropNet 없이(NS-DR 1단계 검출 결과만: 관측 구간 5프레임 간격 26개, 미래 없음, 반사실 시뮬레이션 없음, 충돌 정보 없음). 분할 학습 0-9999 / 검증 10000-12499 / 평가 12500-14999. 2단계: 동적 seRNN(노드 100, 누수 0.5, 감마 0.03), 정사면체 꼭짓점 4개에 군집(각 25개 노드)을 두고 시작. 이동: 벡터 매칭 스왑(노드가 끌려가는 방향을 에포크 동안 모아, 군집 A에서 B쪽으로 끌리는 노드와 B에서 A쪽으로 끌리는 노드를 맞바꿈, 코사인 0.5 이상, 에포크당 최대 10쌍) / 위치 학습 + 최소 거리 0.5 반발. 자기 예측(관측 구간 다음 상태 예측 + 영상 뒤 12단계 스스로 굴리기) 있음/없음. 입력 인코더 고정.",
+ "set": {
+  "data.perception": "nsdr",
+  "data.encoder": "NS-DR stage I+II outputs (proposals + PropNet predictions)",
+  "data.steps": 38,
+  "data.question_encoding": "word_seq",
+  "model.q_encoder": "mean_embed",
+  "data.question_types": [
+   "descriptive",
+   "explanatory",
+   "predictive",
+   "counterfactual"
+  ],
+  "data.train_scenes": [
+   0,
+   10000
+  ],
+  "data.val_scenes": [
+   10000,
+   12500
+  ],
+  "data.test_scenes": [
+   12500,
+   15000
+  ],
+  "model.answer_mask": true,
+  "train.select": "val_mean",
+  "train.epochs": 120,
+  "layout.dynamic.method": "fixed",
+  "layout.dynamic.open_epoch": 1,
+  "data.nsdr_question": "text",
+  "train.weight_decay": 0.0001,
+  "model.q_split": true,
+  "model.slot_wordemb": true,
+  "model.tokmatch": 8,
+  "model.slot_q": 64,
+  "data.nsdr_ours": "our_preds",
+  "data.nsdr_source": "proposals",
+  "model.frontend_from": "match:k1_pool_noprop",
+  "model.leak_alpha": 0.5,
+  "layout.kind": "tetra_clusters",
+  "reg.gamma": 0.03,
+  "layout.dynamic.min_dist": 0.5,
+  "layout.dynamic.repulsion": 0.01
+ },
+ "variants": [
+  {
+   "name": "vswap",
+   "layout.dynamic.method": "vector_swap"
+  },
+  {
+   "name": "vswap_selfsim",
+   "layout.dynamic.method": "vector_swap",
+   "model.self_sim": 12,
+   "model.state_loss": 1.0
+  },
+  {
+   "name": "position_mindist",
+   "layout.dynamic.method": "position"
+  },
+  {
+   "name": "position_mindist_selfsim",
+   "layout.dynamic.method": "position",
+   "model.self_sim": 12,
+   "model.state_loss": 1.0
+  }
+ ],
+ "seeds": [
+  38
+ ]
+}

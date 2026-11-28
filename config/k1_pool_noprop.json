@@ -1,0 +1,52 @@
+{
+ "experiment": "k1_pool_noprop",
+ "description": "PropNet 없이(NS-DR 1단계 검출 결과만: 관측 구간 5프레임 간격 26개, 미래 없음, 반사실 시뮬레이션 없음, 충돌 정보 없음). 분할 학습 0-9999 / 검증 10000-12499 / 평가 12500-14999. 1단계: 입력 인코더 사전학습(풀링 코어, 학습률 0.001, 120 에포크).",
+ "set": {
+  "data.perception": "nsdr",
+  "data.encoder": "NS-DR stage I+II outputs (proposals + PropNet predictions)",
+  "data.steps": 38,
+  "data.question_encoding": "word_seq",
+  "model.q_encoder": "mean_embed",
+  "data.question_types": [
+   "descriptive",
+   "explanatory",
+   "predictive",
+   "counterfactual"
+  ],
+  "data.train_scenes": [
+   0,
+   10000
+  ],
+  "data.val_scenes": [
+   10000,
+   12500
+  ],
+  "data.test_scenes": [
+   12500,
+   15000
+  ],
+  "model.answer_mask": true,
+  "train.select": "val_mean",
+  "train.epochs": 120,
+  "layout.dynamic.method": "fixed",
+  "layout.dynamic.open_epoch": 1,
+  "data.nsdr_question": "text",
+  "train.weight_decay": 0.0001,
+  "model.q_split": true,
+  "model.slot_wordemb": true,
+  "model.tokmatch": 8,
+  "model.slot_q": 64,
+  "data.nsdr_ours": "our_preds",
+  "data.nsdr_source": "proposals"
+ },
+ "variants": [
+  {
+   "name": "pool",
+   "model.cell": "pool",
+   "reg.form": "none"
+  }
+ ],
+ "seeds": [
+  38
+ ]
+}

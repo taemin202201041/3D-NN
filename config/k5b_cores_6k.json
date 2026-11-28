@@ -1,0 +1,104 @@
+{
+ "experiment": "k5b_cores_6k",
+ "description": "6천 분할, PropNet 없음, 고정 입력부(k5a). 일반 seRNN(격자), LSTM, E2 역할 스왑(역할은 학습 데이터로 측정), 위치 + 최소거리 x 3프레임 이동 평균(관측 26스텝의 128차원 영상 특징을 인접 3개씩 평균, 1칸씩 이동 -> 24스텝 + 미래 12스텝) 있음/없음. 학습률 0.001, 120 에포크, leak 0.5, 감마 0.03.",
+ "set": {
+  "data.perception": "nsdr",
+  "data.encoder": "NS-DR stage I+II outputs (proposals + PropNet predictions)",
+  "data.steps": 38,
+  "data.question_encoding": "word_seq",
+  "model.q_encoder": "mean_embed",
+  "data.question_types": [
+   "descriptive",
+   "explanatory",
+   "predictive",
+   "counterfactual"
+  ],
+  "data.train_scenes": [
+   0,
+   4000
+  ],
+  "data.val_scenes": [
+   4000,
+   5000
+  ],
+  "data.test_scenes": [
+   5000,
+   6000
+  ],
+  "model.answer_mask": true,
+  "train.select": "val_mean",
+  "train.epochs": 120,
+  "layout.dynamic.method": "fixed",
+  "layout.dynamic.open_epoch": 1,
+  "data.nsdr_question": "text",
+  "train.weight_decay": 0.0001,
+  "model.q_split": true,
+  "model.slot_wordemb": true,
+  "model.tokmatch": 8,
+  "model.slot_q": 64,
+  "data.nsdr_ours": "our_preds",
+  "data.nsdr_source": "proposals",
+  "layout.dynamic.min_dist": 0.5,
+  "layout.dynamic.repulsion": 0.01,
+  "data.vocab_from_train": true,
+  "model.frontend_from": "match:k5a_pool_6k",
+  "model.leak_alpha": 0.5,
+  "reg.gamma": 0.03,
+  "layout.dynamic.rswap_split": "train"
+ },
+ "variants": [
+  {
+   "name": "sernn_static",
+   "layout.kind": "grid",
+   "layout.dynamic.method": "fixed"
+  },
+  {
+   "name": "lstm",
+   "model.cell": "lstm",
+   "reg.form": "none",
+   "model.leak_alpha": null,
+   "layout.kind": "grid",
+   "layout.dynamic.method": "fixed"
+  },
+  {
+   "name": "E2_role_swap",
+   "layout.kind": "tetra_clusters",
+   "layout.dynamic.method": "role_swap"
+  },
+  {
+   "name": "position_mindist",
+   "layout.kind": "tetra_clusters",
+   "layout.dynamic.method": "position"
+  },
+  {
+   "name": "sernn_static_avg3",
+   "layout.kind": "grid",
+   "layout.dynamic.method": "fixed",
+   "model.frame_avg": 3
+  },
+  {
+   "name": "lstm_avg3",
+   "model.cell": "lstm",
+   "reg.form": "none",
+   "model.leak_alpha": null,
+   "layout.kind": "grid",
+   "layout.dynamic.method": "fixed",
+   "model.frame_avg": 3
+  },
+  {
+   "name": "E2_role_swap_avg3",
+   "layout.kind": "tetra_clusters",
+   "layout.dynamic.method": "role_swap",
+   "model.frame_avg": 3
+  },
+  {
+   "name": "position_mindist_avg3",
+   "layout.kind": "tetra_clusters",
+   "layout.dynamic.method": "position",
+   "model.frame_avg": 3
+  }
+ ],
+ "seeds": [
+  38
+ ]
+}
