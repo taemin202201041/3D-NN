@@ -1,0 +1,87 @@
+{
+ "experiment": "k11_cross_6k",
+ "description": "γ 0.01에서 군집 해석 방법 비교, 시드 5개. 일반 seRNN, E2(역할 교환), D(군집 사이 벌점 3배, 노드 고정), D+E2(현재 자리 기준 3배), E2+L1(공간 없는 희소화, 벌점 크기 맞춤 γ 0.00015).",
+ "set": {
+  "data.perception": "nsdr",
+  "data.encoder": "NS-DR stage I+II outputs (proposals + PropNet predictions)",
+  "data.steps": 38,
+  "data.question_encoding": "word_seq",
+  "model.q_encoder": "mean_embed",
+  "data.question_types": [
+   "descriptive",
+   "explanatory",
+   "predictive",
+   "counterfactual"
+  ],
+  "data.train_scenes": [
+   0,
+   4000
+  ],
+  "data.val_scenes": [
+   4000,
+   5000
+  ],
+  "data.test_scenes": [
+   5000,
+   6000
+  ],
+  "model.answer_mask": true,
+  "train.select": "val_mean",
+  "train.epochs": 120,
+  "layout.dynamic.method": "fixed",
+  "layout.dynamic.open_epoch": 1,
+  "data.nsdr_question": "text",
+  "train.weight_decay": 0.0001,
+  "model.q_split": true,
+  "model.slot_wordemb": true,
+  "model.tokmatch": 8,
+  "model.slot_q": 64,
+  "data.nsdr_ours": "our_preds",
+  "data.nsdr_source": "proposals",
+  "layout.dynamic.min_dist": 0.5,
+  "layout.dynamic.repulsion": 0.01,
+  "data.vocab_from_train": true,
+  "model.frontend_from": "k5a_pool_6k__pool__s38__c55dd367",
+  "model.leak_alpha": 0.5,
+  "reg.gamma": 0.01,
+  "layout.dynamic.rswap_split": "train"
+ },
+ "variants": [
+  {
+   "name": "sernn_static",
+   "layout.kind": "grid",
+   "layout.dynamic.method": "fixed"
+  },
+  {
+   "name": "E2",
+   "layout.kind": "tetra_clusters",
+   "layout.dynamic.method": "role_swap"
+  },
+  {
+   "name": "D_cross3",
+   "layout.kind": "tetra_clusters",
+   "layout.dynamic.method": "fixed",
+   "reg.cross_factor": 3.0
+  },
+  {
+   "name": "DE2_cross3",
+   "layout.kind": "tetra_clusters",
+   "layout.dynamic.method": "role_swap",
+   "reg.cross_factor": 3.0
+  },
+  {
+   "name": "E2_l1",
+   "layout.kind": "tetra_clusters",
+   "layout.dynamic.method": "role_swap",
+   "reg.form": "l1",
+   "reg.gamma": 0.00015
+  }
+ ],
+ "seeds": [
+  38,
+  40,
+  42,
+  44,
+  46
+ ]
+}

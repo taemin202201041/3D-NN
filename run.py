@@ -154,14 +154,25 @@ def fit(model, vt, data, tr, epochs, geom, nan_epochs, set_cfg=None):
     reg = model.cfg["reg"]
     ramp, g1 = int(reg.get("ramp_epochs", 0)), float(reg["gamma"])                 # opt-in: spatial penalty grows linearly from gamma_start to gamma
     g0 = float(reg.get("gamma_start", g1))
+    tb = None
+    if tr.get("type_balance"):                         # opt-in: each question type (descriptive / explanatory / predictive / counterfactual) = 25% of the task loss
+        qt = np.asarray(s["train"]["qtype"]).astype(int)
+        share = np.bincount(qt, minlength=4) / len(qt)
+        tb = torch.as_tensor((0.25 / np.maximum(share, 1e-9))[qt], dtype=torch.float32, device=dev)
     for ep in range(epochs):
         if ramp:
             model.gamma = g0 + (g1 - g0) * min(1.0, ep / ramp)
         model.train()
         tot = {"loss": 0.0, "task_loss": 0.0, "penalty": 0.0, "n": 0, "ok": 0}
-        for x, y in batches(vt, s["train"], tr["batch"], True, seed=int(model.cfg["seed"]) * 1000 + ep + len(hist["loss"]), device=dev):
+        bseed = int(model.cfg["seed"]) * 1000 + ep + len(hist["loss"])
+        border = torch.randperm(len(s["train"]["y"]), generator=torch.Generator().manual_seed(bseed)).to(dev) if tb is not None else None   # same order as batches()
+        for bi, (x, y) in enumerate(batches(vt, s["train"], tr["batch"], True, seed=bseed, device=dev)):
             logits = model(*x)
-            task = torch.nn.functional.cross_entropy(logits, y, label_smoothing=smooth)
+            if tb is None:
+                task = torch.nn.functional.cross_entropy(logits, y, label_smoothing=smooth)
+            else:
+                w = tb[border[bi * tr["batch"]: bi * tr["batch"] + len(y)]]
+                task = (torch.nn.functional.cross_entropy(logits, y, label_smoothing=smooth, reduction="none") * w).mean()
             pen = model.spatial_penalty()
             loss = task + pen + geom.extra_loss() + model.aux_loss()
             opt.zero_grad()

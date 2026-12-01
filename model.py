@@ -403,7 +403,11 @@ class SeRNN(nn.Module):
     def spatial_penalty(self):
         dist = self.geom.distance()
         if getattr(self, "cross_f", 1.0) != 1.0:
-            dist = dist * self.cross
+            if self.geom.method == "fixed":
+                dist = dist * self.cross
+            else:                                   # nodes change place (role_swap ...): clusters = the vertex each node sits at NOW
+                lab = torch.as_tensor(self.geom.region_of(self.geom.coords_numpy().astype(np.float64)), device=dist.device)
+                dist = dist * (1.0 + (self.cross_f - 1.0) * (lab[:, None] != lab[None, :]).float())
         base = penalty(self.core.effective_recurrent(), dist, self.form, self.gamma, self.eps)
         if self.mod_logits is None:
             return base

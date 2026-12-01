@@ -211,3 +211,47 @@ Cluster purity = share of specialist nodes (drop > 0.01, > 50% in one category) 
 | k4 E2 role_swap (15k) | 36 | 0.94 |
 | k5 E2 role_swap (6k) | 12 | 0.92 |
 k4 E2: C0 colour 8 + shape 1; C1 cf 5 + pred 3; C2 expl 4 (+1 colour, +1 exist); C3 count 10 + exist 3. Node-level specialists agree with cluster-level roles only in E2.
+
+## k6 seeds 39/40 + k7 type-balanced loss (2026-11-30, 6k split, test 4-type mean)
+| model | s38 | s39 | s40 | mean | k7 balanced (s38) |
+|---|---|---|---|---|---|
+| LSTM | 0.588 | 0.584 | 0.578 | 0.583 | 0.582 |
+| position_mindist | 0.557 | 0.562 | 0.564 | 0.561 | 0.556 |
+| E2 role_swap | 0.544 | 0.540 | 0.538 | 0.541 | 0.541 |
+| plain seRNN | 0.543 | 0.535 | 0.535 | 0.538 | 0.550 |
+- position_mindist beats plain seRNN in every seed (+0.023 on average); E2 = plain in accuracy.
+- Type-balanced loss: no effect (-0.006 to +0.007); predictive and counterfactual did not rise.
+- Cluster purity of specialist nodes (permutation test, 2000 shuffles of cluster labels at fixed sizes):
+  E2 0.94 (k4), 0.92, 0.79, 0.83 (6k seeds 38/39/40), 0.80 (k7), all p <= 0.016, chance about 0.5.
+  plain seRNN, position_mindist and vswap: 0.40-0.58, all at chance (p >= 0.3).
+  Which cluster gets which role differs between seeds.
+
+## k8 position_role = learned positions + role swap (2026-11-30, 6k, seeds 38/39/40)
+- test 4-type mean 0.559 / 0.563 / 0.554 (mean 0.559) = position_mindist level.
+- Cluster purity lost: 0.37 / 0.44 / 0.39, chance (p >= 0.8). Nodes collapse to one vertex (one cluster 70-78 nodes).
+- Hypothesis: the +0.02 of learned positions = shorter distances = weaker spatial penalty. Test: k9 = fixed sites, lower gamma.
+
+## k9: 노드 고정 + γ 낮춤 (2026-11-30, 6k, 시드 38/39, test 4유형 평균)
+| 모델 | γ 0.03 (k5/k6) | γ 0.01 | γ 0.003 |
+|---|---|---|---|
+| 일반 seRNN | 0.543 / 0.535 | 0.571 / 0.568 | 0.577 / 0.565 |
+| E2 | 0.544 / 0.540 | 0.569 / 0.562 | 0.576 / 0.575 |
+참고: 위치+최소거리(γ 0.03) 0.557 / 0.562, LSTM 0.588 / 0.584. 시간 약 23분 (2개 병렬).
+E2 군집 일치율(무작위 대조 p): γ 0.01 0.67 (p 0.001) / 0.87 (p<0.001), γ 0.003 0.71 / 0.72 (둘 다 p<0.001). 전문 노드 수 24-32개 (γ 0.03에서 12-18개).
+일반 seRNN은 우연 수준 유지 (0.39-0.59, p ≥ 0.56).
+결론: 위치 학습의 +0.02는 벌점 완화 효과였음. γ만 낮추면 고정 노드로 위치 학습보다 높고, E2 군집 역할도 유지됨.
+정확도-해석 상충이 γ 0.003에서 사라짐. 다음 k10: γ 0.001, 0 (γ=0은 군집 역할이 벌점에서 오는지 보는 대조군).
+
+## k10: γ 0.001, 0 (2026-11-30) - k9 결론 정정
+test 4유형 평균 (시드 38 / 39): E2 γ0.001 0.571 / 0.578, γ0 0.576 / 0.575. 일반 γ0.001 0.572 / 0.580, γ0 0.576 / 0.575.
+γ=0에서는 E2와 일반 seRNN이 완전히 같은 결과 (벌점이 없으면 배치가 계산에 영향 없음).
+그런데 E2 γ=0의 노드 일치율도 0.79 / 0.68 (p ≤ 0.001) → 노드 일치율은 역할 정렬(swap) 자체가 만드는 것이고 벌점의 효과가 아님.
+벌점의 실제 효과를 보는 지표 (E2, 2시드 평균):
+| γ | 정확도 | 군집 내부 |W| 비율 (우연 0.24) | 군집 끄기 선택도 |
+|---|---|---|---|
+| 0.03 | 0.542 | 0.46 | 0.51 |
+| 0.01 | 0.566 | 0.45 | 0.45 |
+| 0.003 | 0.576 | 0.35 | 0.38 |
+| 0.001 | 0.575 | 0.29 | 0.36 |
+| 0 | 0.576 | 0.24 | 0.34 |
+결론: 정확도-모듈성 상충은 실제로 있음. γ가 군집 간 연결을 끊어 기능 분리를 만들고 그 대가로 정확도가 떨어짐. γ 0.01이 중간 지점(모듈성 거의 유지, 정확도 +0.024).

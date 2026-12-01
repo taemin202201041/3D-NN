@@ -106,7 +106,7 @@ class Geometry:
         self.cluster_mode = dyn.get("cluster_mode", "pack")             # "pack" | "spectral"
         self.cluster_source = dyn.get("cluster_source", "weights")      # "weights" (communities of |W|) | "soft" (the learned soft module assignment of the model)
         self.n_cluster = 0
-        self.trainable = self.method in ("position", "both", "position_cluster")
+        self.trainable = self.method in ("position", "both", "position_cluster", "position_role")
         # opt-in method "vector_swap": positions stay on their sites; the gradient of the loss w.r.t. each position (where the neuron
         # "wants" to move) is summed over the epoch, and a neuron of cluster A pulled towards cluster B swaps with a neuron of B pulled towards A
         self.vswap = self.method == "vector_swap"
@@ -114,7 +114,7 @@ class Geometry:
         # opt-in method "role_swap": positions stay on their sites; after every epoch run.fit sets self.roles [8 categories, n] = how much
         # each neuron matters for each question category (first-order effect of silencing it); a neuron whose role is closer to the mean role
         # of another cluster swaps with a neuron of that cluster in the opposite situation; the number of swaps per epoch falls to 0 at the end
-        self.rswap = self.method == "role_swap"
+        self.rswap = self.method in ("role_swap", "position_role")   # position_role = learned positions + role swap after every epoch
         self.roles = None
         self.total_epochs = int(cfg["train"]["epochs"])
         self.rswap_min_gain = float(dyn.get("rswap_min_gain", 0.02))
@@ -249,6 +249,11 @@ class Geometry:
             self.flows[A, B] += 1
             self.flows[B, A] += 1
             done += 1
+            if self.opt is not None:                                          # learned positions: the Adam moments move with the position
+                st = self.opt.state.get(self.coords, {})
+                for key in ("exp_avg", "exp_avg_sq"):
+                    if key in st:
+                        st[key][[i, j]] = st[key][[j, i]]
         self.n_swaps += done
         self.set_coords(c)
 
