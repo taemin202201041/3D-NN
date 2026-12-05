@@ -1,0 +1,191 @@
+<title>seRNN 노드 사용 지도</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a lab instrument — control rail on the left, the 3D node field as the main pane, run list below. */
+:root {
+  --bg: #f4f5f8; --panel: #ffffff; --fg: #1d2030; --muted: #5d6276; --line: #d9dce6; --accent: #3b4bc8;
+  --font-body: "IBM Plex Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #10121a; --panel: #191c27; --fg: #e6e8f2; --muted: #9aa0b8; --line: #2c3142; --accent: #8c9bff; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #10121a; --panel: #191c27; --fg: #e6e8f2; --muted: #9aa0b8; --line: #2c3142; --accent: #8c9bff; color-scheme: dark; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 14px; }
+.wrap { padding-block: 16px 32px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 14px; }
+header h1 { font-size: 1.25rem; margin: 0; text-wrap: balance; }
+header p { margin: 4px 0 0; color: var(--muted); max-width: 70ch; }
+.main { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 14px; }
+@media (max-width: 860px) { .main { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: grid; gap: 12px; align-content: start; min-width: 0; }
+label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); letter-spacing: .02em; }
+select, button { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 7px 8px; width: 100%; }
+button { cursor: pointer; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.row label { display: flex; gap: 6px; align-items: center; color: var(--fg); font-size: 13px; }
+.scores { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.score { border: 1px solid var(--line); border-radius: 6px; padding: 6px; text-align: center; }
+.score b { display: block; font-family: var(--font-mono); font-size: 15px; font-variant-numeric: tabular-nums; }
+.score span { font-size: 11px; color: var(--muted); }
+.meta { font-family: var(--font-mono); font-size: 12px; color: var(--muted); word-break: break-all; }
+#plot { width: 100%; height: min(72vh, 680px); min-height: 380px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+.legend { display: grid; gap: 4px; }
+.ramp { height: 10px; border-radius: 5px; background: linear-gradient(90deg, #6a1b9a, #3f51b5, #00bcd4, #4caf50, #ffeb3b, #ff9800, #e53935); }
+.ramp-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+.tablebox { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+td.num, th.num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+tr[data-id] { cursor: pointer; }
+tr[data-id]:hover { background: var(--bg); }
+tr.sel { outline: 2px solid var(--accent); outline-offset: -2px; }
+.note { font-size: 12px; color: var(--muted); }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>seRNN 노드 사용 지도</h1>
+    <p>CLEVRER 정적·동적 좌표 실험의 노드 100개를 학습 뒤 좌표에 그린다. 색은 노드가 얼마나 쓰였는지다(보라 = 적게, 빨강 = 많이). 끌어서 돌리고, 휠·두 손가락으로 확대한다.</p>
+  </header>
+
+  <div class="main">
+    <div class="panel">
+      <label for="run">실행
+        <select id="run"></select>
+      </label>
+      <label for="measure">색으로 볼 값
+        <select id="measure"></select>
+      </label>
+      <div class="row">
+        <label for="edges"><input type="checkbox" id="edges" checked> 사용된 연결</label>
+        <label for="sizeby"><input type="checkbox" id="sizeby" checked> 크기도 사용량으로</label>
+      </div>
+      <label for="ethr">연결 표시 기준 (신호 흐름이 최대의 몇 % 이상)
+        <select id="ethr"><option value="0.01">1% 이상</option><option value="0.05" selected>5% 이상</option><option value="0.1">10% 이상</option><option value="0.2">20% 이상</option></select>
+      </label>
+      <div class="legend">
+        <div class="ramp" role="img" aria-label="보라에서 빨강으로 이어지는 무지개 색 띠"></div>
+        <div class="ramp-labels"><span>적게 사용 (0)</span><span id="maxval">많이 사용</span></div>
+      </div>
+      <div class="scores" id="scores"></div>
+      <div class="meta" id="meta"></div>
+      <button id="reload" type="button">최신 결과 다시 불러오기</button>
+      <p class="note">연결 색 = 신호 흐름(보내는 노드의 평균 |활동| × |가중치|), 색으로 고른 값 기준. 흐름이 기준보다 작은 연결과 자기연결은 그리지 않는다. "전체·서술·설명·예측·반사실"은 시험 문제에서의 평균 |활동|. "기여·…"는 기여도 분석이 끝난 실행에만 있는 8과제별 1차 기여도.</p>
+    </div>
+    <div id="plot" aria-label="노드 3D 산점도"></div>
+  </div>
+
+  <div class="tablebox">
+    <table>
+      <thead><tr><th>출처</th><th>실험</th><th>조건</th><th class="num">seed</th><th>배치</th><th>좌표</th><th class="num">mean4</th><th class="num">반사실</th></tr></thead>
+      <tbody id="list"></tbody>
+    </table>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script>
+/*INLINE_DATA*/
+const RAINBOW = [[0, "#6a1b9a"], [0.17, "#3f51b5"], [0.34, "#00bcd4"], [0.5, "#4caf50"], [0.67, "#ffeb3b"], [0.83, "#ff9800"], [1, "#e53935"]];
+let RUNS = [], current = null;
+const $ = (id) => document.getElementById(id);
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const fmt = (v) => (v == null ? "—" : Number(v).toFixed(3));
+
+async function load() {
+  if (window.VIEWER_DATA) { RUNS = window.VIEWER_DATA; return; }
+  try { const r = await fetch("viewer_data.json?t=" + Date.now()); RUNS = await r.json(); }
+  catch (e) { RUNS = []; $("meta").textContent = "결과 파일을 불러오지 못했다: " + e; }
+}
+
+function fillRuns() {
+  const keep = current && current.id;
+  const sel = $("run"); sel.innerHTML = "";
+  const groups = {};
+  RUNS.forEach((r, i) => { (groups[r.src] = groups[r.src] || []).push([r, i]); });
+  for (const [src, items] of Object.entries(groups)) {
+    const og = document.createElement("optgroup"); og.label = src;
+    items.forEach(([r, i]) => {
+      const o = document.createElement("option"); o.value = i;
+      o.textContent = `${r.name} · s${r.seed} · ${fmt(r.score.mean4)}`; og.appendChild(o);
+    });
+    sel.appendChild(og);
+  }
+  const idx = keep ? RUNS.findIndex((r) => r.id === keep) : RUNS.length - 1;
+  sel.value = String(Math.max(idx, 0));
+  const tb = $("list"); tb.innerHTML = "";
+  RUNS.forEach((r, i) => {
+    const tr = document.createElement("tr"); tr.dataset.id = i;
+    tr.innerHTML = `<td>${r.src}</td><td>${r.exp}</td><td>${r.name}</td><td class="num">${r.seed}</td><td>${r.layout}${r.dim === 2 ? " 2D" : " 3D"}</td><td>${r.dynamic === "fixed" ? "고정" : r.dynamic}</td><td class="num">${fmt(r.score.mean4)}</td><td class="num">${fmt(r.score["반사실"])}</td>`;
+    tr.addEventListener("click", () => { $("run").value = String(i); selectRun(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    tb.appendChild(tr);
+  });
+}
+
+function selectRun() {
+  current = RUNS[Number($("run").value)];
+  if (!current) return;
+  const m = $("measure"), prev = m.value;
+  m.innerHTML = "";
+  Object.keys(current.usage).forEach((k) => { const o = document.createElement("option"); o.value = k; o.textContent = k; m.appendChild(o); });
+  m.value = current.usage[prev] ? prev : "전체";
+  $("scores").innerHTML = ["mean4", "서술", "설명", "예측", "반사실"].map((k) => `<div class="score"><b>${fmt(current.score[k])}</b><span>${k}</span></div>`).join("");
+  $("meta").textContent = `${current.id} · ${current.time}`;
+  document.querySelectorAll("tr[data-id]").forEach((tr) => tr.classList.toggle("sel", RUNS[Number(tr.dataset.id)] === current));
+  draw();
+}
+
+function draw() {
+  if (!current || !window.Plotly) return;
+  const vals = current.usage[$("measure").value];
+  const vmax = Math.max(...vals, 1e-9);
+  $("maxval").textContent = `많이 사용 (${vmax.toPrecision(3)})`;
+  const [x, y, z] = [0, 1, 2].map((d) => current.coords.map((c) => c[d]));
+  const sizes = $("sizeby").checked ? vals.map((v) => 5 + 13 * (v / vmax)) : vals.map(() => 8);
+  const fg = css("--fg"), line = css("--line");
+  const traces = [];
+  let nEdge = 0;
+  if ($("edges").checked && current.edges.length && current.edges[0].length === 3) {
+    const fl = current.edges.map(([i, j, w]) => [i, j, vals[i] * w]);
+    const fmax = Math.max(...fl.map((e) => e[2]), 1e-12), thr = Number($("ethr").value) * fmax;
+    const used = fl.filter((e) => e[2] >= thr).sort((a, b) => a[2] - b[2]);   // strongest drawn last (on top)
+    nEdge = used.length;
+    const ex = [], ey = [], ez = [], ec = [];
+    used.forEach(([i, j, f]) => {
+      ex.push(x[i], x[j], null); ey.push(y[i], y[j], null); ez.push(z[i], z[j], null);
+      ec.push(f, f, f);
+    });
+    if (used.length) traces.push({ type: "scatter3d", mode: "lines", x: ex, y: ey, z: ez, hoverinfo: "skip", showlegend: false,
+      line: { color: ec, colorscale: RAINBOW, cmin: 0, cmax: fmax, width: 3,
+        colorbar: { title: { text: "연결 흐름", font: { color: fg } }, tickfont: { color: fg }, thickness: 12, len: 0.6, x: -0.02 } },
+      opacity: 0.6 });
+  }
+  traces.push({ type: "scatter3d", mode: "markers", x, y, z, showlegend: false,
+    text: vals.map((v, i) => `노드 ${i}<br>군집 C${current.cluster[i]}<br>${$("measure").value}: ${v.toPrecision(3)}`),
+    hoverinfo: "text",
+    marker: { size: sizes, color: vals, colorscale: RAINBOW, cmin: 0, cmax: vmax, line: { color: line, width: 0.5 },
+      colorbar: { title: { text: "사용량", font: { color: fg } }, tickfont: { color: fg }, thickness: 12, len: 0.6 } } });
+  const axis = { showbackground: false, gridcolor: line, zerolinecolor: line, color: fg, title: "" };
+  Plotly.react("plot", traces, {
+    margin: { l: 0, r: 0, t: 0, b: 0 }, paper_bgcolor: "rgba(0,0,0,0)", font: { color: fg, family: css("--font-body") },
+    scene: { xaxis: axis, yaxis: axis, zaxis: axis, aspectmode: "data", camera: { eye: { x: 1.5, y: 1.4, z: 1.0 } } },
+  }, { responsive: true, displaylogo: false });
+  $("meta").textContent = `${current.id} · ${current.time} · 표시한 연결 ${nEdge}개`;
+}
+
+async function start() {
+  await load();
+  fillRuns(); selectRun();
+  $("run").addEventListener("change", selectRun);
+  $("measure").addEventListener("change", draw);
+  $("edges").addEventListener("change", draw);
+  $("ethr").addEventListener("change", draw);
+  $("sizeby").addEventListener("change", draw);
+  $("reload").addEventListener("click", async () => { if (window.VIEWER_DATA) { location.reload(); return; } await load(); fillRuns(); selectRun(); });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+}
+start();
+</script>

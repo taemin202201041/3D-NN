@@ -1,0 +1,11 @@
+{"experiment": "v2_03_k4_static",
+ "description": "[계정2] 팀원 k4 중 정적 좌표 방법(정사면체 3D 고정): A 입출력 분리, B 군집 문(약/강), C 군집 보조 과제, D 군집 간 거리 3배, D+S3",
+ "set": {"layout.kind": "tetra"},
+ "variants": [
+  {"name": "A_io_sep", "model.io_separation": true},
+  {"name": "B_gates", "model.cluster_gates": true},
+  {"name": "B_gates_strong", "model.cluster_gates": true, "train.gate_entropy": 0.3},
+  {"name": "C_aux", "model.aux_tasks": true},
+  {"name": "D_dist3", "model.inter_cluster_scale": 3.0},
+  {"name": "D_dist3_regions", "model.inter_cluster_scale": 3.0, "model.type_input": "regions"}],
+ "seeds": [38, 40]}

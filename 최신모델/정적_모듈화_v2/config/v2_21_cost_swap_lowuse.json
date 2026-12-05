@@ -1,0 +1,23 @@
+{
+ "experiment": "v2_21_cost_swap_lowuse",
+ "description": "[로컬, 전체 학습] 12/02 B3: 8곳 배치 + 배선 비용 스왑. 매 epoch 후보 10개를 사용량이 적은 노드부터 고름(꺼진 노드 우선, 많이 쓰이는 노드 제외). 상대는 배선 비용 Σ|W|·거리를 가장 많이 줄이는 노드, 줄 때만 교환. 영상 15,000개 전부, 프레임 고정, 120 epoch, γ 0.03, seed 38. 비교: 8곳 배치 고정",
+ "set": {
+  "paths.results_dir": "results_local",
+  "paths.features": "../../local/clevrer/features_v2",
+  "layout.kind": "cube8"
+ },
+ "variants": [
+  {
+   "name": "k8_costswap_lowuse",
+   "layout.dynamic": {
+    "method": "cost_swap",
+    "max_pairs": 10,
+    "select": "low_use",
+    "use_samples": 1024
+   }
+  }
+ ],
+ "seeds": [
+  38
+ ]
+}

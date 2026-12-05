@@ -1,0 +1,11 @@
+{
+ "experiment": "v2_31_e5_comm",
+ "description": "[코랩, 전체 학습] 12/03 통신성(C) 실험 (E5 + 8곳 배치 + 거리 3제곱, γ 0.03). 공간 벌점 = γ Σ|W|·거리·C. B1: C를 빼고 모든 연결에 같은 값(기존 C 평균)을 곱함. B2: C를 계산할 때 자기연결을 뺌. B3: 노드 세기 정규화 없이 C = exp(|W|)를 계산한 뒤 평균만 기존 C와 같게 맞춤. B1·B3는 전체 벌점 크기가 기존과 같아 γ 0.03의 의미가 유지된다. 기존 1단계 인코더, 영상 전부, 프레임 고정, 120 epoch, seed 38. 비교: P3 0.840",
+ "set": {"layout.kind": "cube8", "model.obj": {"feat": "concat", "pair": true}, "model.dist_power": 3.0},
+ "variants": [
+  {"name": "B1_P3_no_comm", "model.comm": "none"},
+  {"name": "B2_P3_comm_noself", "model.comm": "noself"},
+  {"name": "B3_P3_comm_raw_rescaled", "model.comm": "raw"}
+ ],
+ "seeds": [38]
+}

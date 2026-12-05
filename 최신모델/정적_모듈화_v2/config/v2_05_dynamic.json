@@ -1,0 +1,93 @@
+{
+ "experiment": "v2_05_dynamic",
+ "description": "동적 좌표: 좌표 학습(position + 최소거리 반발), 벡터 스왑(teammate), 역할 스왑(teammate E2), 배선 비용 스왑(v1 동적, BIMT식). 정사면체 3D 중심 + 격자 3D·2D 비교",
+ "set": {},
+ "variants": [
+  {
+   "name": "tetra_position",
+   "layout.kind": "tetra",
+   "layout.dynamic": {
+    "method": "position",
+    "coord_lr": 0.01,
+    "start_epoch": 1,
+    "repulsion": 0.01,
+    "min_dist": 0.5
+   }
+  },
+  {
+   "name": "tetra_vector_swap",
+   "layout.kind": "tetra",
+   "layout.dynamic": {
+    "method": "vector_swap",
+    "start_epoch": 1,
+    "cos_min": 0.5,
+    "max_pairs": 10
+   }
+  },
+  {
+   "name": "tetra_role_swap",
+   "layout.kind": "tetra",
+   "layout.dynamic": {
+    "method": "role_swap",
+    "start_epoch": 1,
+    "role_samples": 4096,
+    "role_gain_min": 0.02,
+    "max_pairs": 10
+   }
+  },
+  {
+   "name": "tetra_cost_swap",
+   "layout.kind": "tetra",
+   "layout.dynamic": {
+    "method": "cost_swap",
+    "start_epoch": 1,
+    "max_pairs": 10
+   }
+  },
+  {
+   "name": "grid_d3_position",
+   "layout.dynamic": {
+    "method": "position",
+    "coord_lr": 0.01,
+    "start_epoch": 1,
+    "repulsion": 0.01,
+    "min_dist": 0.5
+   }
+  },
+  {
+   "name": "grid_d3_cost_swap",
+   "layout.dynamic": {
+    "method": "cost_swap",
+    "start_epoch": 1,
+    "max_pairs": 10
+   }
+  },
+  {
+   "name": "grid_d2_position",
+   "layout.dim": 2,
+   "layout.dynamic": {
+    "method": "position",
+    "coord_lr": 0.01,
+    "start_epoch": 1,
+    "repulsion": 0.01,
+    "min_dist": 0.5
+   }
+  },
+  {
+   "name": "tetra_regions_role_swap",
+   "layout.kind": "tetra",
+   "model.type_input": "regions",
+   "layout.dynamic": {
+    "method": "role_swap",
+    "start_epoch": 1,
+    "role_samples": 4096,
+    "role_gain_min": 0.02,
+    "max_pairs": 10
+   }
+  }
+ ],
+ "seeds": [
+  38,
+  40
+ ]
+}

@@ -1,0 +1,74 @@
+{
+ "experiment": "v2_06_k8_local",
+ "description": "[로컬] 8군집 아이디어(11/28 사용자 제안): 정육면체 8꼭짓점 군집(13·13·13·13·12·12·12·12). 범주(서술 5 + 객관식 3)마다 군집을 배정하는 경우와, 문(gate)으로 군집 조합을 배우는 경우를 비교. 입력부는 계정1 1단계를 미리 계산한 특징으로 고정 / 11/28 추가: 중요도 재배치(epoch 10에 8과제 기여도 프로필이 비슷한 노드를 같은 구역으로 모은 뒤 좌표 고정) — 정사면체 4군집, 정육면체 8군집, 격자 4구역 / 대조: tetra_random_relayout(같은 크기로 무작위 묶음)",
+ "set": {
+  "layout.kind": "cube8",
+  "paths.results_dir": "results_local",
+  "paths.features": "../../local/clevrer/features_v2"
+ },
+ "variants": [
+  {
+   "name": "k8_fixed"
+  },
+  {
+   "name": "tetra_imp_relayout",
+   "layout.kind": "tetra",
+   "layout.dynamic": {
+    "method": "importance_relayout",
+    "relayout_epochs": [
+     10
+    ],
+    "role_samples": 4096
+   }
+  },
+  {
+   "name": "k8_imp_relayout",
+   "layout.dynamic": {
+    "method": "importance_relayout",
+    "relayout_epochs": [
+     10
+    ],
+    "role_samples": 4096
+   }
+  },
+  {
+   "name": "grid_d3_imp_relayout",
+   "layout.kind": "grid",
+   "layout.dynamic": {
+    "method": "importance_relayout",
+    "relayout_epochs": [
+     10
+    ],
+    "role_samples": 4096
+   }
+  },
+  {
+   "name": "tetra_random_relayout",
+   "layout.kind": "tetra",
+   "layout.dynamic": {
+    "method": "importance_relayout",
+    "relayout_epochs": [
+     10
+    ],
+    "role_samples": 4096,
+    "random_groups": true
+   }
+  },
+  {
+   "name": "k8_cat_regions",
+   "model.category_input": "regions"
+  },
+  {
+   "name": "k8_gates_l1",
+   "model.cluster_gates": true,
+   "train.gate_l1": 0.05
+  },
+  {
+   "name": "k8_cat_all",
+   "model.category_input": "all"
+  }
+ ],
+ "seeds": [
+  38
+ ]
+}

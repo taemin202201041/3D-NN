@@ -1,0 +1,15 @@
+{
+ "experiment": "v2_30_e5_tune",
+ "description": "[코랩, 전체 학습] 12/03 신호가 좋은 곳 미세조정 (모두 E5 + 8곳 배치, γ 0.03). A1–A3: 모든 쌍 거리 2.5·4·5제곱. A4: 군집 안 1제곱 + 군집 사이 3제곱. D2_P3: 3제곱 + 조건부 군집 통합(epoch 30부터, 겹침 0.6 이상·합친 크기 35 이하). D2_P3_cap45: 같은데 크기 상한 45(최소 3군집 허용). D3_P3: 3제곱 + 단일 노드 이동(epoch 10, 반경 2.0). 기존 1단계 인코더, 영상 15,000개 전부, 프레임 0,5,...,125 고정, 120 epoch, seed 38. 비교: P3 0.840, D2 0.844, D3 0.838",
+ "set": {"layout.kind": "cube8", "model.obj": {"feat": "concat", "pair": true}},
+ "variants": [
+  {"name": "A1_E5_pow2_5", "model.dist_power": 2.5},
+  {"name": "A2_E5_pow4", "model.dist_power": 4.0},
+  {"name": "A3_E5_pow5", "model.dist_power": 5.0},
+  {"name": "A4_E5_between_pow3", "model.dist_power": 1.0, "model.dist_power_between": 3.0},
+  {"name": "D2_P3_merge_cap35", "model.dist_power": 3.0, "layout.dynamic": {"method": "cluster_merge", "coord_lr": 0.01, "box_margin": 4.0, "floor_max": 6.0, "w_att": 0.01, "w_floor": 1.0, "merge_dist": 1.5, "ovl_every": 10, "ovl_samples": 2048, "merge_start": 30, "merge_min_overlap": 0.6, "max_size": 35, "block_gap": 3.0}},
+  {"name": "D2_P3_merge_cap45", "model.dist_power": 3.0, "layout.dynamic": {"method": "cluster_merge", "coord_lr": 0.01, "box_margin": 4.0, "floor_max": 6.0, "w_att": 0.01, "w_floor": 1.0, "merge_dist": 1.5, "ovl_every": 10, "ovl_samples": 2048, "merge_start": 30, "merge_min_overlap": 0.6, "max_size": 45, "block_gap": 3.0}},
+  {"name": "D3_P3_single_node_migrate", "model.dist_power": 3.0, "layout.dynamic": {"method": "migrate", "migrate_epochs": [10], "role_samples": 4096, "coord_lr": 0.01, "repulsion": 0.01, "min_dist": 0.5, "refine": true, "refine_radius": 2.0}}
+ ],
+ "seeds": [38]
+}

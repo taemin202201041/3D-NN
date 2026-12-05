@@ -1,0 +1,42 @@
+{
+ "experiment": "v2_04_new",
+ "description": "[계정2] 새 요인(격자 3D 기준, 하나씩만 바꿈): γ, 활성화, leak, 손실 가중. 노드 수는 100 고정(11/28 결정)",
+ "set": {},
+ "variants": [
+  {
+   "name": "gamma_0.01",
+   "reg.gamma": 0.01
+  },
+  {
+   "name": "gamma_0.1",
+   "reg.gamma": 0.1
+  },
+  {
+   "name": "gamma_0.3",
+   "reg.gamma": 0.3
+  },
+  {
+   "name": "act_leaky",
+   "model.activation": "leaky_relu"
+  },
+  {
+   "name": "act_tanh",
+   "model.activation": "tanh"
+  },
+  {
+   "name": "leak_0.3",
+   "model.leak": 0.3
+  },
+  {
+   "name": "leak_1.0",
+   "model.leak": 1.0
+  },
+  {
+   "name": "loss_equal_types",
+   "train.loss_weighting": "equal_types"
+  }
+ ],
+ "seeds": [
+  38
+ ]
+}

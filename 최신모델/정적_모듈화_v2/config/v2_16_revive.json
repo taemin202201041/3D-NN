@@ -1,0 +1,193 @@
+{
+ "experiment": "v2_16_revive",
+ "description": "[로컬, 전체 데이터] 12/01 사용자 아이디어: 학습 뒤 꺼진 노드(평균 |활동| < 0.01)에 잘 쓰이는 노드의 가중치를 복사하고(입력 복사, 출력은 둘이 반씩 나눔 → 복사 직후 출력 동일, 1% 잡음으로 대칭 깨기) 그 노드 옆자리·같은 군집에 둔 뒤 10 epoch 미세학습. 대조: 꺼진 노드를 무작위로 다시 초기화 / 아무것도 안 하고 미세학습. 기준 모델 k8_fixed(전체 학습, 꺼진 노드 39). lr 5e-4, γ 0.03 유지 / 12/01 사용자: 공간 벌점도 없앤다 → γ 0 미세학습 조건(rev_k8_g0_*) 추가, 복사·대조를 먼저",
+ "set": {
+  "paths.results_dir": "results_local",
+  "paths.features": "../../local/clevrer/features_v2",
+  "train.epochs": 10,
+  "train.lr": 0.0005,
+  "train.patience": 0,
+  "eval.activity": true
+ },
+ "variants": [
+  {
+   "name": "rev_k8_copy_ft10",
+   "layout": {
+    "kind": "cube8",
+    "dim": 3,
+    "seed": 0
+   },
+   "model": {
+    "core": "sernn",
+    "units": 100,
+    "activation": "relu",
+    "leak": 0.5,
+    "input_noise": 0.05,
+    "topology": "full",
+    "type_input": "none",
+    "io_separation": false,
+    "inter_cluster_scale": 1.0,
+    "cluster_gates": false,
+    "aux_tasks": false
+   },
+   "reg": {
+    "gamma": 0.03
+   },
+   "finetune": {
+    "from_run": "v2_06_k8_local__k8_fixed__s38__8eec9224",
+    "revive": {
+     "mode": "copy",
+     "noise": 0.01
+    }
+   }
+  },
+  {
+   "name": "rev_k8_g0_copy_ft10",
+   "layout": {
+    "kind": "cube8",
+    "dim": 3,
+    "seed": 0
+   },
+   "model": {
+    "core": "sernn",
+    "units": 100,
+    "activation": "relu",
+    "leak": 0.5,
+    "input_noise": 0.05,
+    "topology": "full",
+    "type_input": "none",
+    "io_separation": false,
+    "inter_cluster_scale": 1.0,
+    "cluster_gates": false,
+    "aux_tasks": false
+   },
+   "reg": {
+    "gamma": 0.0
+   },
+   "finetune": {
+    "from_run": "v2_06_k8_local__k8_fixed__s38__8eec9224",
+    "revive": {
+     "mode": "copy",
+     "noise": 0.01
+    }
+   }
+  },
+  {
+   "name": "rev_k8_g0_none_ft10",
+   "layout": {
+    "kind": "cube8",
+    "dim": 3,
+    "seed": 0
+   },
+   "model": {
+    "core": "sernn",
+    "units": 100,
+    "activation": "relu",
+    "leak": 0.5,
+    "input_noise": 0.05,
+    "topology": "full",
+    "type_input": "none",
+    "io_separation": false,
+    "inter_cluster_scale": 1.0,
+    "cluster_gates": false,
+    "aux_tasks": false
+   },
+   "reg": {
+    "gamma": 0.0
+   },
+   "finetune": {
+    "from_run": "v2_06_k8_local__k8_fixed__s38__8eec9224"
+   }
+  },
+  {
+   "name": "rev_k8_g0_random_ft10",
+   "layout": {
+    "kind": "cube8",
+    "dim": 3,
+    "seed": 0
+   },
+   "model": {
+    "core": "sernn",
+    "units": 100,
+    "activation": "relu",
+    "leak": 0.5,
+    "input_noise": 0.05,
+    "topology": "full",
+    "type_input": "none",
+    "io_separation": false,
+    "inter_cluster_scale": 1.0,
+    "cluster_gates": false,
+    "aux_tasks": false
+   },
+   "reg": {
+    "gamma": 0.0
+   },
+   "finetune": {
+    "from_run": "v2_06_k8_local__k8_fixed__s38__8eec9224",
+    "revive": {
+     "mode": "random"
+    }
+   }
+  },
+  {
+   "name": "rev_k8_random_ft10",
+   "layout": {
+    "kind": "cube8",
+    "dim": 3,
+    "seed": 0
+   },
+   "model": {
+    "core": "sernn",
+    "units": 100,
+    "activation": "relu",
+    "leak": 0.5,
+    "input_noise": 0.05,
+    "topology": "full",
+    "type_input": "none",
+    "io_separation": false,
+    "inter_cluster_scale": 1.0,
+    "cluster_gates": false,
+    "aux_tasks": false
+   },
+   "reg": {
+    "gamma": 0.03
+   },
+   "finetune": {
+    "from_run": "v2_06_k8_local__k8_fixed__s38__8eec9224",
+    "revive": {
+     "mode": "random"
+    }
+   }
+  },
+  {
+   "name": "rev_k8_none_ft10",
+   "layout": {
+    "kind": "cube8",
+    "dim": 3,
+    "seed": 0
+   },
+   "model": {
+    "core": "sernn",
+    "units": 100,
+    "activation": "relu",
+    "leak": 0.5,
+    "input_noise": 0.05,
+    "topology": "full",
+    "type_input": "none",
+    "io_separation": false,
+    "inter_cluster_scale": 1.0,
+    "cluster_gates": false,
+    "aux_tasks": false
+   },
+   "reg": {
+    "gamma": 0.03
+   },
+   "finetune": {
+    "from_run": "v2_06_k8_local__k8_fixed__s38__8eec9224"
+   }
+  }
+ ],
+ "seeds": [
+  38
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "experiment": "v2_19a_slot_stage1_quick",
+ "description": "[로컬, 짧은 학습] 12/01 H1 물체별 입력: 1단계(인코더 + 반복 없는 풀링 코어)를 기존 입력(pool, 영상 128)과 물체별 입력(both, 128 + 슬롯별 64×12 = 896)으로 같은 조건에서 각각 학습. 데이터 30%, 40 epoch, seed 38",
+ "set": {
+  "paths.results_dir": "results_h1",
+  "data.subsample": 0.3,
+  "train.epochs": 40,
+  "train.patience": 0,
+  "model.core": "pool",
+  "train.stage": 1
+ },
+ "variants": [
+  {
+   "name": "s1_pool"
+  },
+  {
+   "name": "s1_both",
+   "model.slot_mode": "both"
+  }
+ ],
+ "seeds": [
+  38
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "experiment": "v2_26_e5_next",
+ "description": "[코랩 계정2, 전체 학습] 12/02 E5(물체별 입력 + 물체 쌍) 위에서 바로 할 수 있는 것. W1: 손실을 4유형 25%씩 가중(11/24 회의 결정, v2에서 지금까지 빠져 있던 설정). P2: 거리 제곱 공간 벌점(T1 방식, 모든 쌍). E5 seed 40은 E5_pairs를 seed만 바꿔 실행. 8곳 배치 고정, 기존 1단계 인코더, 영상 15,000개 전부, 프레임 0,5,...,125 고정, 120 epoch, γ 0.03. 비교: E5 seed 38 시험 0.813",
+ "set": {
+  "layout.kind": "cube8",
+  "model.obj": {"feat": "concat", "pair": true}
+ },
+ "variants": [
+  {
+   "name": "W1_E5_equal_types",
+   "train.loss_weighting": "equal_types"
+  },
+  {
+   "name": "P2_E5_dist_squared",
+   "model.dist_power": 2.0
+  }
+ ],
+ "seeds": [
+  38
+ ]
+}

@@ -1,0 +1,8 @@
+{"experiment": "v2_09_acct2_controls",
+ "description": "[계정2] 11/29 발견: 계정2는 자기 1단계 입력부를 썼다(공유 전 시작). 계정2의 동적 결과와 비교할 고정 배치 기준을 같은 입력부로 돌린다",
+ "set": {},
+ "variants": [
+  {"name": "tetra_fixed_d3", "layout.kind": "tetra"},
+  {"name": "grid_fixed_d3"},
+  {"name": "grid_fixed_d2", "layout.dim": 2}],
+ "seeds": [38, 40]}

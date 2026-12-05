@@ -1,0 +1,26 @@
+{
+ "experiment": "v2_22_cluster_merge",
+ "description": "[코랩 계정1, 전체 학습] 12/02 B1: 8곳 배치에서 시작, 군집을 통째로 움직인다(군집 평균 좌표 기울기). 10 epoch마다 군집 쌍의 과제 겹침(군집별 8과제 사용량 프로필 유사도)을 재고, 겹침에 비례해 당기며(w_att 0.01·겹침·거리²), 하한 6·(1−겹침)보다 가까우면 밀어낸다. 중심이 1.5보다 가까워지면 합친다. 영상 전부, 120 epoch, γ 0.03, seed 38. 참고: 거리 때문에 결국 모두 합쳐질 수 있다는 우려 → epoch별 군집 수 기록",
+ "set": {
+  "layout.kind": "cube8"
+ },
+ "variants": [
+  {
+   "name": "k8_cluster_merge",
+   "layout.dynamic": {
+    "method": "cluster_merge",
+    "coord_lr": 0.01,
+    "box_margin": 4.0,
+    "floor_max": 6.0,
+    "w_att": 0.01,
+    "w_floor": 1.0,
+    "merge_dist": 1.5,
+    "ovl_every": 10,
+    "ovl_samples": 2048
+   }
+  }
+ ],
+ "seeds": [
+  38
+ ]
+}

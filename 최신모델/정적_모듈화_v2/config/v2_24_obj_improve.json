@@ -1,0 +1,13 @@
+{
+ "experiment": "v2_24_obj_improve",
+ "description": "[코랩 계정1, 전체 학습] 12/02 물체별 입력 개선안 E1–E5. 기존 1단계 인코더(v2_00, 기존 입력)를 고정해 재사용하고, 그 슬롯별 출력으로 만든 추가 입력을 기존 입력(요약 128 + 질문 600) 뒤에 붙인다. 추가 입력의 코어 가중치는 0에서 시작해 학습 시작 시점은 기존 모델과 출력이 똑같다(확인함). 추가 입력에는 입력 잡음을 넣지 않는다. 8곳 배치 고정, 영상 15,000개 전부, 프레임 0,5,…,125 고정, 120 epoch, γ 0.03, seed 38. 비교 대상: 같은 계정 8곳 배치 고정 기존 입력 0.712(v2_12 k8_fixed)",
+ "set": {"layout.kind": "cube8"},
+ "variants": [
+  {"name": "E1_concat_safe", "model.obj": {"feat": "concat"}},
+  {"name": "E2_stream0_removed", "model.obj": {"feat": "s0rm"}},
+  {"name": "E3_attention4", "model.obj": {"feat": "attn", "heads": 4}},
+  {"name": "E4_sorted_by_question", "model.obj": {"feat": "concat", "sort": true}},
+  {"name": "E5_pairs", "model.obj": {"feat": "concat", "pair": true}}
+ ],
+ "seeds": [38]
+}

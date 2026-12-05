@@ -1,0 +1,99 @@
+{
+ "experiment": "v2_11_migrate",
+ "description": "[로컬, 빠른 판별] 11/30 사용자 아이디어: 8군집(정육면체)에서 과제(8개)별 관련 노드를 세고, 다른 군집에 있는 노드를 스왑 없이 하나씩 해당 군집 평균 좌표 근처로 옮긴 뒤(군집 크기 가변) 좌표를 조금씩 학습. 데이터 30%, 40 epoch, 이동 epoch 5, seed 38. 비교: v2_07의 q_k8_fixed(고정), q_k8_relayout_argmax(크기 고정 재배치) / 11/30 23:40 추가: q_k8_migrate_refine에서 좌표 미세조정 중 노드 76개가 한 군집으로 몰려 군집이 무너졌다 → 미세조정을 자기 군집 중심 반경 2.0 안으로 제한(refine_radius)한 조건을 추가하고, migrate_all에도 적용 / 11/30 23:55 사용자 제안 추가: 군집 사이 최소 거리(다른 군집 노드끼리 3.0 이상, 위반 시 벌점) — 군집은 자유롭게 움직이되 합쳐지지 않게(q_k8_migrate_refine_gap)",
+ "set": {
+  "paths.results_dir": "results_local",
+  "paths.features": "../../local/clevrer/features_v2",
+  "data.subsample": 0.3,
+  "train.epochs": 40,
+  "train.patience": 0,
+  "layout.kind": "cube8"
+ },
+ "variants": [
+  {
+   "name": "q_k8_migrate_refine",
+   "layout.dynamic": {
+    "method": "migrate",
+    "migrate_epochs": [
+     5
+    ],
+    "role_samples": 2048,
+    "refine": true,
+    "coord_lr": 0.01,
+    "repulsion": 0.01,
+    "min_dist": 0.5
+   }
+  },
+  {
+   "name": "q_k8_migrate_refine_local",
+   "layout.dynamic": {
+    "method": "migrate",
+    "migrate_epochs": [
+     5
+    ],
+    "role_samples": 2048,
+    "refine": true,
+    "refine_radius": 2.0,
+    "coord_lr": 0.01,
+    "repulsion": 0.01,
+    "min_dist": 0.5
+   }
+  },
+  {
+   "name": "q_k8_migrate_refine_gap",
+   "layout.dynamic": {
+    "method": "migrate",
+    "migrate_epochs": [
+     5
+    ],
+    "role_samples": 2048,
+    "refine": true,
+    "cluster_gap": 3.0,
+    "gap_weight": 1.0,
+    "coord_lr": 0.01,
+    "repulsion": 0.01,
+    "min_dist": 0.5
+   }
+  },
+  {
+   "name": "q_k8_migrate_fixed",
+   "layout.dynamic": {
+    "method": "migrate",
+    "migrate_epochs": [
+     5
+    ],
+    "role_samples": 2048,
+    "refine": false
+   }
+  },
+  {
+   "name": "q_k8_migrate_all",
+   "layout.dynamic": {
+    "method": "migrate",
+    "migrate_epochs": [
+     5
+    ],
+    "role_samples": 2048,
+    "refine": true,
+    "stay_below": 0.0,
+    "coord_lr": 0.01,
+    "repulsion": 0.01,
+    "min_dist": 0.5,
+    "refine_radius": 2.0
+   }
+  },
+  {
+   "name": "q_k8_position_only",
+   "layout.dynamic": {
+    "method": "position",
+    "start_epoch": 5,
+    "coord_lr": 0.01,
+    "repulsion": 0.01,
+    "min_dist": 0.5
+   }
+  }
+ ],
+ "seeds": [
+  38
+ ]
+}

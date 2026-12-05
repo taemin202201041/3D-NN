@@ -1,0 +1,25 @@
+{
+ "experiment": "v2_19d_slot_core",
+ "description": "[코랩, 전체 학습] 12/01 H1: 같은 코어를 물체별 입력 인코더(v2_19c)로 학습. 비교 대상(같은 계정, 기존 입력): 8곳 배치 0.712(v2_12 k8_fixed), 격자 3D 0.714(v2_01 s0_grid_d3), LSTM 0.760",
+ "set": {
+  "model.slot_mode": "both"
+ },
+ "variants": [
+  {
+   "name": "k8_fixed_both",
+   "layout.kind": "cube8"
+  },
+  {
+   "name": "s0_grid_d3_both",
+   "layout.kind": "grid",
+   "layout.dim": 3
+  },
+  {
+   "name": "lstm_both",
+   "model.core": "lstm"
+  }
+ ],
+ "seeds": [
+  38
+ ]
+}

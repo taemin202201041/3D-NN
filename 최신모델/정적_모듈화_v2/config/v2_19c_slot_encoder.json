@@ -1,0 +1,18 @@
+{
+ "experiment": "v2_19c_slot_encoder",
+ "description": "[코랩, 전체 학습] 12/01 H1 물체별 입력: v2_00_stage1과 같고 입력만 both(영상 128 + 슬롯별 64×12 = 896). 비교 대상 v2_00 pool 0.658",
+ "set": {
+  "model.core": "pool",
+  "train.stage": 1,
+  "train.patience": 0,
+  "model.slot_mode": "both"
+ },
+ "variants": [
+  {
+   "name": "pool_both"
+  }
+ ],
+ "seeds": [
+  38
+ ]
+}

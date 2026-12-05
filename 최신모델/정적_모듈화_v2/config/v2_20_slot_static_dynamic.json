@@ -1,0 +1,38 @@
+{
+ "experiment": "v2_20_slot_static_dynamic",
+ "description": "[코랩 계정1, 전체 학습] 12/02 H1 물체별 입력을 정적 1개·동적 1개 코어에서 비교. 정적 = 8곳 배치 고정(기존 입력 결과: v2_12 k8_fixed 0.712, 같은 계정·같은 설정이라 다시 돌리지 않음). 동적 = 정사면체 + 좌표 학습(v2_05 tetra_position과 같은 설정; 계정2는 다른 인코더라 기존 입력도 계정1에서 다시 돌림). 프레임 0,5,…,125 고정, 데이터 전부, 120 epoch, seed 38. 물체별 입력은 v2_19c 인코더 사용",
+ "set": {},
+ "variants": [
+  {
+   "name": "k8_fixed_both",
+   "layout.kind": "cube8",
+   "model.slot_mode": "both"
+  },
+  {
+   "name": "tetra_position_pool",
+   "layout.kind": "tetra",
+   "layout.dynamic": {
+    "method": "position",
+    "coord_lr": 0.01,
+    "start_epoch": 1,
+    "repulsion": 0.01,
+    "min_dist": 0.5
+   }
+  },
+  {
+   "name": "tetra_position_both",
+   "layout.kind": "tetra",
+   "layout.dynamic": {
+    "method": "position",
+    "coord_lr": 0.01,
+    "start_epoch": 1,
+    "repulsion": 0.01,
+    "min_dist": 0.5
+   },
+   "model.slot_mode": "both"
+  }
+ ],
+ "seeds": [
+  38
+ ]
+}

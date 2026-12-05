@@ -1,0 +1,10 @@
+{"experiment": "v2_01_baseline",
+ "description": "[계정1] 팀원 모델 재현과 비교 기준: LSTM, 일반 RNN(γ=0), 일반 seRNN 격자 3D·2D, 정사면체 고정 3D",
+ "set": {},
+ "variants": [
+  {"name": "lstm", "model.core": "lstm"},
+  {"name": "rnn_g0", "reg.gamma": 0.0},
+  {"name": "s0_grid_d3"},
+  {"name": "s0_grid_d2", "layout.dim": 2},
+  {"name": "tetra_d3", "layout.kind": "tetra"}],
+ "seeds": [38, 40, 42]}

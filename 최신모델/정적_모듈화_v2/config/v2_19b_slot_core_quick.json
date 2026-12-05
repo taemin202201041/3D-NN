@@ -1,0 +1,23 @@
+{
+ "experiment": "v2_19b_slot_core_quick",
+ "description": "[로컬, 짧은 학습] 12/01 H1: 같은 코어(seRNN 8곳 배치 고정, γ 0.03)를 각 입력 방식의 1단계 인코더(v2_19a, 같은 방식)로 학습. 데이터 30%, 40 epoch, seed 38. 입력만 다르다",
+ "set": {
+  "paths.results_dir": "results_h1",
+  "data.subsample": 0.3,
+  "train.epochs": 40,
+  "train.patience": 0,
+  "layout.kind": "cube8"
+ },
+ "variants": [
+  {
+   "name": "k8_pool"
+  },
+  {
+   "name": "k8_both",
+   "model.slot_mode": "both"
+  }
+ ],
+ "seeds": [
+  38
+ ]
+}

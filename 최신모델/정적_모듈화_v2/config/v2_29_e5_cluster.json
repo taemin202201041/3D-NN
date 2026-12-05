@@ -1,0 +1,16 @@
+{
+ "experiment": "v2_29_e5_cluster",
+ "description": "[코랩 계정2, 전체 학습] 12/02 연관 과제 단위 군집(E5 + 거리 제곱 위). D1: 군집 통합(B1)을 epoch 30부터 시작하고 4개 남으면 멈춤(B1·B2·T2는 epoch 2–21에 합쳐져 2–4개로 줄었음). D2: epoch 30부터, 과제 겹침 0.6 이상이고 합친 크기 35개 이하인 군집만 합침(못 합치는 쌍은 최소 3 떨어뜨림). D3: 단일 노드 이동(epoch 10, 반경 2.0 미세조정). D4: 8곳 고정 + 학습 중 꺼진 노드 되살리기(10 epoch마다 90까지, 초기화 9가지) + 되살린 노드는 10 epoch 동안 공간 벌점 면제. 8곳 배치에서 시작, 기존 1단계 인코더, 영상 15,000개 전부, 프레임 0,5,...,125 고정, 120 epoch, γ 0.03, seed 38. 비교: P2(E5 + 거리 제곱)",
+ "set": {
+  "layout.kind": "cube8",
+  "model.obj": {"feat": "concat", "pair": true},
+  "model.dist_power": 2.0
+ },
+ "variants": [
+  {"name": "D1_merge_from30_min4", "layout.dynamic": {"method": "cluster_merge", "coord_lr": 0.01, "box_margin": 4.0, "floor_max": 6.0, "w_att": 0.01, "w_floor": 1.0, "merge_dist": 1.5, "ovl_every": 10, "ovl_samples": 2048, "merge_start": 30, "min_clusters": 4}},
+  {"name": "D2_merge_overlap_sizecap", "layout.dynamic": {"method": "cluster_merge", "coord_lr": 0.01, "box_margin": 4.0, "floor_max": 6.0, "w_att": 0.01, "w_floor": 1.0, "merge_dist": 1.5, "ovl_every": 10, "ovl_samples": 2048, "merge_start": 30, "merge_min_overlap": 0.6, "max_size": 35, "block_gap": 3.0}},
+  {"name": "D3_single_node_migrate", "layout.dynamic": {"method": "migrate", "migrate_epochs": [10], "role_samples": 4096, "coord_lr": 0.01, "repulsion": 0.01, "min_dist": 0.5, "refine": true, "refine_radius": 2.0}},
+  {"name": "D4_revive_grace", "layout.dynamic": {"method": "fixed", "revive": {"every": 10, "until": 90, "thr": 0.01, "samples": 2048, "grace": 10}}}
+ ],
+ "seeds": [38]
+}

@@ -1,0 +1,45 @@
+{
+  "experiment": "base",
+  "seed": 38,
+  "paths": {
+    "cache": "../../local/clevrer/cache_v2",
+    "results_dir": "results"
+  },
+  "data": {
+    "train_scenes": [0, 10000],
+    "val_scenes": [10000, 12500],
+    "test_scenes": [12500, 15000],
+    "subsample": 1.0
+  },
+  "model": {
+    "core": "sernn",
+    "units": 100,
+    "activation": "relu",
+    "leak": 0.5,
+    "input_noise": 0.05,
+    "topology": "full",
+    "type_input": "none",
+    "io_separation": false,
+    "inter_cluster_scale": 1.0,
+    "cluster_gates": false,
+    "aux_tasks": false
+  },
+  "layout": {"kind": "grid", "dim": 3, "seed": 0},
+  "reg": {"gamma": 0.03},
+  "train": {
+    "stage": 2,
+    "encoder": "auto",
+    "epochs": 120,
+    "batch": 256,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "clip": 1.0,
+    "loss_weighting": "samples",
+    "patience": 30,
+    "gate_entropy": 0.05,
+    "gate_balance": 1.0,
+    "aux_weight": 0.1
+  },
+  "finetune": {},
+  "eval": {"activity": true}
+}

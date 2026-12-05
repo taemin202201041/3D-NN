@@ -1,0 +1,11 @@
+{
+ "experiment": "v2_32_e5_arch",
+ "description": "[코랩, 전체 학습] 12/03 다른 모델과 중간 비교 (같은 E5 입력: 기존 728 + 물체별 768 + 물체 쌍 128, 추가 입력 가중치 0에서 시작, 추가 입력에는 잡음 없음). F1: LSTM(노드 100개). F2: 일반 RNN(seRNN과 같은 코드, 공간 벌점 γ 0 → 좌표 미사용, 참고용). F3: seRNN 격자 3D(5×5×4, 거리 1제곱, γ 0.03). 정확도와 함께 파라미터 수·학습 시간·epoch당 시간·추론 시간·GPU 메모리를 기록한다. 기존 1단계 인코더, 영상 전부, 프레임 고정, 120 epoch, seed 38. 비교: E5 8곳 배치 0.813, P3 0.840",
+ "set": {"model.obj": {"feat": "concat", "pair": true}},
+ "variants": [
+  {"name": "F1_E5_lstm", "model.core": "lstm"},
+  {"name": "F2_E5_rnn_g0", "reg.gamma": 0.0},
+  {"name": "F3_E5_sernn_grid_d3", "layout.kind": "grid"}
+ ],
+ "seeds": [38]
+}

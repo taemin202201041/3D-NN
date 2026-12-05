@@ -1,0 +1,82 @@
+{
+ "experiment": "v2_12_migrate_full",
+ "description": "[코랩 계정1, 11/30] 단일 노드 이동(사용자 아이디어)을 전체 학습으로: 8군집(정육면체)에서 epoch 10에 8과제별 관련 노드를 세고, 다른 군집에 있는 노드를 스왑 없이 하나씩 해당 군집 평균 좌표 근처로 옮긴다(군집 크기 가변). 이후 좌표 미세조정(refine) 또는 고정. 비교: 8군집 고정, 크기 고정 중요도 재배치, 이동 없이 좌표 학습만. seed 38·40·42 / 좌표 미세조정은 자기 군집 중심 반경 2.0 안으로 제한(로컬 빠른 판별에서 제한 없이 76개 노드가 한 군집으로 몰림)",
+ "set": {
+  "layout.kind": "cube8"
+ },
+ "variants": [
+  {
+   "name": "k8_fixed"
+  },
+  {
+   "name": "k8_imp_relayout",
+   "layout.dynamic": {
+    "method": "importance_relayout",
+    "relayout_epochs": [
+     10
+    ],
+    "role_samples": 4096
+   }
+  },
+  {
+   "name": "k8_migrate_refine",
+   "layout.dynamic": {
+    "method": "migrate",
+    "migrate_epochs": [
+     10
+    ],
+    "role_samples": 4096,
+    "coord_lr": 0.01,
+    "repulsion": 0.01,
+    "min_dist": 0.5,
+    "refine": true,
+    "refine_radius": 2.0
+   }
+  },
+  {
+   "name": "k8_migrate_fixed",
+   "layout.dynamic": {
+    "method": "migrate",
+    "migrate_epochs": [
+     10
+    ],
+    "role_samples": 4096,
+    "coord_lr": 0.01,
+    "repulsion": 0.01,
+    "min_dist": 0.5,
+    "refine": false
+   }
+  },
+  {
+   "name": "k8_migrate_all",
+   "layout.dynamic": {
+    "method": "migrate",
+    "migrate_epochs": [
+     10
+    ],
+    "role_samples": 4096,
+    "coord_lr": 0.01,
+    "repulsion": 0.01,
+    "min_dist": 0.5,
+    "refine": true,
+    "stay_below": 0.0,
+    "refine_radius": 2.0
+   }
+  },
+  {
+   "name": "k8_position_only",
+   "layout.dynamic": {
+    "method": "position",
+    "start_epoch": 10,
+    "coord_lr": 0.01,
+    "repulsion": 0.01,
+    "min_dist": 0.5
+   }
+  }
+ ],
+ "seeds": [
+  38,
+  40,
+  42
+ ]
+}

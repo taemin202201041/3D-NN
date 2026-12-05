@@ -1,0 +1,14 @@
+{
+ "experiment": "v2_27_e5_power",
+ "description": "[코랩 계정1, 전체 학습] 12/02 E5 위 거리 거듭제곱 비교. P1.5: 모든 쌍 1.5제곱. P3: 모든 쌍 3제곱. PB: 같은 군집 안은 1제곱, 다른 군집 사이만 2제곱. 거리는 대각선을 뺀 평균이 1이 되게 정규화. 8곳 배치 고정, 기존 1단계 인코더, 영상 15,000개 전부, 프레임 0,5,...,125 고정, 120 epoch, γ 0.03, seed 38. 비교: E5 0.813, P2(계정2 8차)",
+ "set": {
+  "layout.kind": "cube8",
+  "model.obj": {"feat": "concat", "pair": true}
+ },
+ "variants": [
+  {"name": "P15_E5_dist_pow1_5", "model.dist_power": 1.5},
+  {"name": "P3_E5_dist_pow3", "model.dist_power": 3.0},
+  {"name": "PB_E5_between_squared", "model.dist_power": 1.0, "model.dist_power_between": 2.0}
+ ],
+ "seeds": [38]
+}

@@ -1,0 +1,15 @@
+{
+ "experiment": "v2_28_e5_self",
+ "description": "[코랩 계정1, 전체 학습] 12/02 자기연결 실험(E5 + 거리 제곱 위). S1: 자기연결에도 공간 벌점을 준다(자기 자신과 가장 가까운 다른 노드 사이의 거리와 통신량을 그대로 씀; 원래는 자기 거리 0이라 벌점 없음). S2: 노드마다 leak(기억 유지율)을 학습한다(0.5에서 시작). S1S2: 둘 다. 8곳 배치 고정, 기존 1단계 인코더, 영상 15,000개 전부, 프레임 0,5,...,125 고정, 120 epoch, γ 0.03, seed 38. 비교: P2(E5 + 거리 제곱, 계정2)",
+ "set": {
+  "layout.kind": "cube8",
+  "model.obj": {"feat": "concat", "pair": true},
+  "model.dist_power": 2.0
+ },
+ "variants": [
+  {"name": "S1_self_nearest", "model.self_dist": "nearest"},
+  {"name": "S2_leak_learn", "model.leak_learn": true},
+  {"name": "S1S2_self_nearest_leak_learn", "model.self_dist": "nearest", "model.leak_learn": true}
+ ],
+ "seeds": [38]
+}

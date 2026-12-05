@@ -1,0 +1,9 @@
+{
+ "experiment": "v2_33_act_train",
+ "description": "[코랩, 전체 학습] 12/05 11차 0단계(V0): 학습 중 노드 활동(군집 겹침 계산)을 검증 데이터 대신 학습 데이터로 읽는다(train.act_split = train). 나머지는 v2_30 D2_P3_merge_cap45와 같다: E5 + 8곳 배치 + 거리 3제곱 + 조건부 군집 통합(epoch 30부터, 겹침 0.6 이상·합친 크기 45 이하), γ 0.03, 기존 1단계 인코더, 영상 15,000개 전부, 프레임 0,5,...,125, 120 epoch, seed 38. 비교: 기존(검증 데이터로 계산) 시험 0.847, 검증 0.848, 군집 4개, 특이성 0.386",
+ "set": {"layout.kind": "cube8", "model.obj": {"feat": "concat", "pair": true}, "train.act_split": "train"},
+ "variants": [
+  {"name": "V0_D2_P3_merge_cap45_act_train", "model.dist_power": 3.0, "layout.dynamic": {"method": "cluster_merge", "coord_lr": 0.01, "box_margin": 4.0, "floor_max": 6.0, "w_att": 0.01, "w_floor": 1.0, "merge_dist": 1.5, "ovl_every": 10, "ovl_samples": 2048, "merge_start": 30, "merge_min_overlap": 0.6, "max_size": 45, "block_gap": 3.0}}
+ ],
+ "seeds": [38]
+}

@@ -1,0 +1,15 @@
+{"experiment": "v2_02_static",
+ "description": "[계정1] 우리 정적 모듈화 방법을 v2에 적용: S1 군집 배치, S2 군집 연결, S3 유형 구역(+ 대조: 유형 입력 전체), S4 S2+S3, 정사면체 2D",
+ "set": {},
+ "variants": [
+  {"name": "s1_cluster_d3", "layout.kind": "cluster"},
+  {"name": "s1_cluster_d2", "layout.kind": "cluster", "layout.dim": 2},
+  {"name": "s2_gateway_d3", "model.topology": "gateway"},
+  {"name": "s2_gateway_d2", "model.topology": "gateway", "layout.dim": 2},
+  {"name": "s3_regions_d3", "model.type_input": "regions"},
+  {"name": "s3_regions_d2", "model.type_input": "regions", "layout.dim": 2},
+  {"name": "s3ctl_typeall_d3", "model.type_input": "all"},
+  {"name": "s4_regions_gateway_d3", "model.type_input": "regions", "model.topology": "gateway"},
+  {"name": "s4_regions_gateway_d2", "model.type_input": "regions", "model.topology": "gateway", "layout.dim": 2},
+  {"name": "tetra_d2", "layout.kind": "tetra", "layout.dim": 2}],
+ "seeds": [38, 40, 42]}

@@ -1,0 +1,4 @@
+{"experiment": "v2_00_stage1",
+ "description": "1단계: 풀링 코어(반복 없음) + 입력부 120 epoch. 이 입력부를 모든 2단계 실행이 고정해서 쓴다",
+ "set": {"model.core": "pool", "train.stage": 1, "train.patience": 0},
+ "variants": [{"name": "pool"}], "seeds": [38]}

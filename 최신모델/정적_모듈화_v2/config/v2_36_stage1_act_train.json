@@ -1,0 +1,107 @@
+{
+ "experiment": "v2_36_stage1_act_train",
+ "description": "[코랩, 전체 학습] 12/05 11차 1단계(계정1). 모두 학습 중 노드 활동·역할을 학습 데이터로 읽는다(train.act_split = train, V0에서 기존과 차이 없음 확인: 검증 0.850 vs 0.848, 군집 4개 = 4개). E5 + 거리 3제곱 + γ 0.03, 기존 1단계 인코더, 영상 15,000개 전부, 프레임 0,5,...,125, 120 epoch. 상한 35·D3는 seed 40·42만(seed 38은 기존 실행 사용), R1·R2는 seed 38, R4(평면 8곳 2×4, 간격 6)는 seed 38·40·42.",
+ "set": {
+  "layout.kind": "cube8",
+  "model.obj": {
+   "feat": "concat",
+   "pair": true
+  },
+  "model.dist_power": 3.0,
+  "train.act_split": "train"
+ },
+ "variants": [
+  {
+   "name": "D2_P3_merge_cap35_act_train",
+   "layout.dynamic": {
+    "method": "cluster_merge",
+    "coord_lr": 0.01,
+    "box_margin": 4.0,
+    "floor_max": 6.0,
+    "w_att": 0.01,
+    "w_floor": 1.0,
+    "merge_dist": 1.5,
+    "ovl_every": 10,
+    "ovl_samples": 2048,
+    "merge_start": 30,
+    "merge_min_overlap": 0.6,
+    "max_size": 35,
+    "block_gap": 3.0
+   }
+  },
+  {
+   "name": "D3_P3_single_node_migrate_act_train",
+   "layout.dynamic": {
+    "method": "migrate",
+    "migrate_epochs": [
+     10
+    ],
+    "role_samples": 4096,
+    "coord_lr": 0.01,
+    "repulsion": 0.01,
+    "min_dist": 0.5,
+    "refine": true,
+    "refine_radius": 2.0
+   }
+  },
+  {
+   "name": "R1_D1_P3_merge_min6",
+   "layout.dynamic": {
+    "method": "cluster_merge",
+    "coord_lr": 0.01,
+    "box_margin": 4.0,
+    "floor_max": 6.0,
+    "w_att": 0.01,
+    "w_floor": 1.0,
+    "merge_dist": 1.5,
+    "ovl_every": 10,
+    "ovl_samples": 2048,
+    "merge_start": 30,
+    "min_clusters": 6
+   }
+  },
+  {
+   "name": "R4_D2_P3_merge_cap45_2d",
+   "layout.dim": 2,
+   "layout.dynamic": {
+    "method": "cluster_merge",
+    "coord_lr": 0.01,
+    "box_margin": 4.0,
+    "floor_max": 6.0,
+    "w_att": 0.01,
+    "w_floor": 1.0,
+    "merge_dist": 1.5,
+    "ovl_every": 10,
+    "ovl_samples": 2048,
+    "merge_start": 30,
+    "merge_min_overlap": 0.6,
+    "max_size": 45,
+    "block_gap": 3.0
+   }
+  },
+  {
+   "name": "R2_D2_P3_merge_cap45_leak_learn",
+   "model.leak_learn": true,
+   "layout.dynamic": {
+    "method": "cluster_merge",
+    "coord_lr": 0.01,
+    "box_margin": 4.0,
+    "floor_max": 6.0,
+    "w_att": 0.01,
+    "w_floor": 1.0,
+    "merge_dist": 1.5,
+    "ovl_every": 10,
+    "ovl_samples": 2048,
+    "merge_start": 30,
+    "merge_min_overlap": 0.6,
+    "max_size": 45,
+    "block_gap": 3.0
+   }
+  }
+ ],
+ "seeds": [
+  38,
+  40,
+  42
+ ]
+}

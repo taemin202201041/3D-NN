@@ -1,0 +1,23 @@
+{
+ "experiment": "v2_35_lstm_param_matched",
+ "description": "[코랩, 전체 학습] 12/05 11차: 파라미터를 맞춘 LSTM(참고용, 노드 100개 원칙의 예외). 은닉 26개 → 코어 4×(1,624×26 + 26² + 2×26) = 171,808(seRNN 코어 172,500). E5 입력, 추가 입력 가중치 0에서 시작, 좌표·벌점 없음. 비교: LSTM 은닉 100(701,235) 0.851, seRNN D1 0.847. 기존 1단계 인코더, 영상 전부, 프레임 고정, 120 epoch",
+ "set": {
+  "model.obj": {
+   "feat": "concat",
+   "pair": true
+  },
+  "model.core": "lstm",
+  "model.units": 26,
+  "model.param_matched": true
+ },
+ "variants": [
+  {
+   "name": "F4_E5_lstm_h26"
+  }
+ ],
+ "seeds": [
+  38,
+  40,
+  42
+ ]
+}

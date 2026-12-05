@@ -1,0 +1,57 @@
+{
+ "experiment": "v2_25_teammate_ideas",
+ "description": "[코랩 계정2, 전체 학습] 12/02 팀원 기록에서 가져온 아이디어 4개. T1 거리 제곱 공간 벌점(팀원 E-2-1-1: seed 3개 모두 +1.05%p), T2 거리 제곱 + 군집 통합·분리(B1), T3 군집 사이 벌점 ×3 + 역할 스왑(팀원 D+E2), T4 좌표 학습을 공간 벌점 대신 '함께 활성화되는 노드끼리 당기기'로(양의 상관 쌍은 당기고 음의 상관 쌍은 3 안으로 못 오게; 공간 벌점은 그대로 학습에 쓰지만 좌표는 움직이지 않음). 모두 8곳 배치 시작, 기존 1단계 인코더, 영상 전부, 프레임 고정, 120 epoch, γ 0.03, seed 38. 비교: 8곳 배치 고정 0.712, B1 0.715",
+ "set": {
+  "layout.kind": "cube8"
+ },
+ "variants": [
+  {
+   "name": "T1_dist_squared",
+   "model.dist_power": 2.0
+  },
+  {
+   "name": "T2_dist_squared_cluster_merge",
+   "model.dist_power": 2.0,
+   "layout.dynamic": {
+    "method": "cluster_merge",
+    "coord_lr": 0.01,
+    "box_margin": 4.0,
+    "floor_max": 6.0,
+    "w_att": 0.01,
+    "w_floor": 1.0,
+    "merge_dist": 1.5,
+    "ovl_every": 10,
+    "ovl_samples": 2048
+   }
+  },
+  {
+   "name": "T3_intercluster3_role_swap",
+   "model.inter_cluster_scale": 3.0,
+   "layout.dynamic": {
+    "method": "role_swap",
+    "start_epoch": 1,
+    "role_samples": 4096,
+    "role_gain_min": 0.02,
+    "max_pairs": 10
+   }
+  },
+  {
+   "name": "T4_coactivation_attract",
+   "layout.dynamic": {
+    "method": "coact",
+    "coord_lr": 0.01,
+    "start_epoch": 1,
+    "repulsion": 0.01,
+    "min_dist": 0.5,
+    "w_att": 0.01,
+    "w_rep": 0.1,
+    "rep_dist": 3.0,
+    "coact_every": 1,
+    "coact_samples": 1024
+   }
+  }
+ ],
+ "seeds": [
+  38
+ ]
+}

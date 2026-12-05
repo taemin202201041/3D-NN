@@ -1,0 +1,65 @@
+{
+ "experiment": "v2_13_acct2_modules",
+ "description": "[코랩 계정2, 11/30] 로컬 CPU 대기열(1회 9–12시간)을 GPU로 옮김 + seed 반복. 정사면체 고정·중요도 재배치·무작위 재배치 대조, 8군집 과제 신호 입력(담당 군집만 / 전체), 질문별 군집 문 + L1, lr 재검토(8군집 고정 lr 2e-3·3e-3). 계정1 1단계 입력부 공유. seed 38·40·42",
+ "set": {},
+ "variants": [
+  {
+   "name": "tetra_fixed",
+   "layout.kind": "tetra"
+  },
+  {
+   "name": "tetra_imp_relayout",
+   "layout.kind": "tetra",
+   "layout.dynamic": {
+    "method": "importance_relayout",
+    "relayout_epochs": [
+     10
+    ],
+    "role_samples": 4096
+   }
+  },
+  {
+   "name": "tetra_random_relayout",
+   "layout.kind": "tetra",
+   "layout.dynamic": {
+    "method": "importance_relayout",
+    "relayout_epochs": [
+     10
+    ],
+    "role_samples": 4096,
+    "random_groups": true
+   }
+  },
+  {
+   "name": "k8_cat_regions",
+   "layout.kind": "cube8",
+   "model.category_input": "regions"
+  },
+  {
+   "name": "k8_cat_all",
+   "layout.kind": "cube8",
+   "model.category_input": "all"
+  },
+  {
+   "name": "k8_gates_l1",
+   "layout.kind": "cube8",
+   "model.cluster_gates": true,
+   "train.gate_l1": 0.05
+  },
+  {
+   "name": "k8_fixed_lr2e-3",
+   "layout.kind": "cube8",
+   "train.lr": 0.002
+  },
+  {
+   "name": "k8_fixed_lr3e-3",
+   "layout.kind": "cube8",
+   "train.lr": 0.003
+  }
+ ],
+ "seeds": [
+  38,
+  40,
+  42
+ ]
+}
