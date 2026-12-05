@@ -7,7 +7,7 @@
 | 항목 | 내용 |
 |---|---|
 | 상태·기간 | 진행 중 · 2026-10 ~ |
-| 유형·주요 기술 | 딥러닝 연구 · Python, TensorFlow 2.18 / Keras 3, NumPy, SciPy |
+| 유형·주요 기술 | 딥러닝 연구 · Python, PyTorch (최신 모델 v2), NumPy, SciPy. 11월 초기 코드는 TensorFlow 2.18 / Keras 3 |
 | 팀·내 역할 | 4인 팀 · 정적 좌표(좌표 고정) 실험의 설계·구현·분석을 맡았다. 동적 좌표 실험은 다른 팀원이 맡았다 |
 | 성과·공개 | 없음 (중간발표 준비 중) |
 | 데모 | 로컬 실행 ([실행 방법](#실행-방법)) |
@@ -48,13 +48,13 @@
 
 설계 결정: [docs/decisions/](docs/decisions/)
 
+> 위 표는 11월 초기(TensorFlow) 코드 기준이다. 12/05부터 저장소의 코드는 [최신모델/](최신모델/)의 PyTorch v2(정적 모듈화 seRNN: 질문 조건 인코더 + 노드 100개 코어 + 군집 배치·공간 벌점)이며, 구성은 [최신모델/README.md](최신모델/README.md)에 있다. 초기 코드(`src/정적_모델`, `src/동적_모델`)는 커밋 `0e6b9ce`에서 볼 수 있다.
+
 ## 저장소 구조
 
 | 경로 | 무엇이 있나 |
 |---|---|
-| `src/정적_모델/` | 좌표를 격자에 고정한 모델 코드와 설정 예시 |
-| `src/동적_모델/` | 좌표가 학습 중 움직이는 모델 코드와 설정 예시 (`layout.py`·`config/`만 다름) |
-| `src/README.md` | 코드 준비·실행 방법, 실험 요인 키 목록, 결과 파일 형식 |
+| `최신모델/` | 최신 모델 v2 코드·설정·1단계 인코더·코랩 노트북·실행 기록 ledger. 실행 방법은 [최신모델/README.md](최신모델/README.md) |
 | `experiments/` | 실험 묶음 목록과 조건 |
 | `docs/plan/` | 연구 계획 |
 | `docs/decisions/` | 설계 결정 기록 |
@@ -68,9 +68,9 @@
 
 ### 요구 환경
 
-- Python 3.11, TensorFlow 2.18, Keras 3 (`requirements.txt`)
-- CPU로 동작한다. GPU(Colab 등)에서도 그대로 돈다
-- 데이터: CLEVRER 공식 train·validation의 질문 파일 2개와 주석 폴더 15개
+- Python 3.13 이상, PyTorch 2.14 이상 (`requirements.txt`)
+- CPU로 동작한다. 전체 학습은 GPU(Colab T4 등)를 권한다
+- 데이터: CLEVRER 질문 파일 2개(train·validation)와 `derender_proposals.zip` — 받는 곳은 [최신모델/README.md](최신모델/README.md)
 
 ### 설치와 실행
 
@@ -79,13 +79,14 @@ git clone https://github.com/calico-cat17/DeepLearning-research
 cd DeepLearning-research
 pip install -r requirements.txt
 
-# config/base.json의 paths.clevrer_root를 데이터 위치로 고친 뒤
-cd src/정적_모델
-python run.py --exp config/e00_smoke.json            # 점검 (장면 2%, 2 epoch)
-python run.py --exp config/e01_example_static.json   # 3D 대 2D 예시 실험
+# 데이터를 local/clevrer/에 둔 뒤
+cd 최신모델
+python prep.py                                            # 데이터 캐시 (한 번)
+python train.py --exp config/v2_33_act_train.json --dry-run   # 설정·실행 ID 확인
+python train.py --exp config/v2_33_act_train.json --seeds 40                 --set train.encoder="enc_shared/v2_00_stage1__pool__s38__0b1b5f00.pt"
 ```
 
-자세한 사용법: [src/README.md](src/README.md)
+자세한 사용법: [최신모델/README.md](최신모델/README.md)
 
 ## 결과와 평가
 
@@ -104,7 +105,7 @@ python run.py --exp config/e01_example_static.json   # 3D 대 2D 예시 실험
   - 뉴런 사이 연결은 추론에 필요하다.
   - 연결 구조는 차원에 따라 분명히 다르다. 2D에서 모듈 구조가 더 뚜렷하고, 먼 연결일수록 약해지는 경향이 더 강하다.
 - **확인되지 않은 것:** 연결이 정확도를 크게 좌우하는 조건(입출력 노드 제한, 강한 가지치기)에서 3D가 유리한지. seed 3개로 본 신호는 있었지만 흔들림 안에 있어, seed 10개로 확인하고 있다.
-- 결과는 연구용 로컬 코드로 측정했다. `src/`는 팀 공유용으로 정리한 버전이며 기본 데이터 분할(영상 0–2999)이 위 결과의 분할과 다르다.
+- 결과는 연구용 로컬 코드로 측정했다. 위 결과는 11월 초기 코드 기준이다(현재 저장소에서는 삭제, 커밋 `0e6b9ce`). 최신 모델 v2의 결과는 `최신모델/results_ref/`의 ledger에 있다.
 
 ## 데이터
 
@@ -115,9 +116,9 @@ python run.py --exp config/e01_example_static.json   # 3D 대 2D 예시 실험
 
 ## 기여와 사용한 도구
 
-- **직접 한 것:** 공유 모델 코드(`src/`) 작성, 정적 좌표 실험 설계·실행·분석, 문서 작성.
+- **직접 한 것:** 공유 모델 코드 작성(11월 `src/`, 12월 `최신모델/` v2), 정적 좌표 실험 설계·실행·분석, 문서 작성.
 - **함께 한 것:** 연구 주제·고정 조건·실험 요인은 팀 회의에서 정했다. 동적 좌표 실험은 다른 팀원이 담당한다.
-- **가져다 쓴 것:** TensorFlow/Keras, NumPy, SciPy. 공간 벌점 식은 Achterberg et al. (2023)의 seRNN을 따랐다. 데이터는 CLEVRER.
+- **가져다 쓴 것:** PyTorch, NumPy, SciPy (11월 초기 코드는 TensorFlow/Keras). 공간 벌점 식은 Achterberg et al. (2023)의 seRNN을 따랐다. 데이터는 CLEVRER.
 
 ## 한계와 알려진 문제
 

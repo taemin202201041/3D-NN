@@ -1,0 +1,206 @@
+{
+ "experiment": "v2_15_posthoc_move",
+ "description": "[로컬, 빠른 판별] 12/01 사용자 아이디어: 학습이 끝난 뒤 노드를 옮긴다(8과제 주과제 기준 단일 이동, 군집 크기 가변, 약한 노드는 제자리). 기준 모델: q_k8_fixed(γ 0.03 — 위치는 벌점에만 쓰여 이동만으로는 출력이 안 바뀜), q_k8_atten_fixed(γ 0 + 거리 감쇠 — 이동하면 연결 세기가 바뀜). 조건: 이동만(학습 없음) / 이동 + 미세학습 10 epoch(lr 5e-4, 전체 노드) / 이동 없이 미세학습 10 epoch(대조). 데이터 30%",
+ "set": {
+  "paths.results_dir": "results_local",
+  "paths.features": "../local/clevrer/features_v2",
+  "data.subsample": 0.3,
+  "train.lr": 0.0005,
+  "train.patience": 0,
+  "eval.activity": true
+ },
+ "variants": [
+  {
+   "name": "post_g_move_only",
+   "layout": {
+    "kind": "cube8",
+    "dim": 3,
+    "seed": 0
+   },
+   "model": {
+    "core": "sernn",
+    "units": 100,
+    "activation": "relu",
+    "leak": 0.5,
+    "input_noise": 0.05,
+    "topology": "full",
+    "type_input": "none",
+    "io_separation": false,
+    "inter_cluster_scale": 1.0,
+    "cluster_gates": false,
+    "aux_tasks": false
+   },
+   "reg": {
+    "gamma": 0.03
+   },
+   "train.epochs": 1,
+   "train.lr": 0.0,
+   "finetune": {
+    "from_run": "v2_07_modular_boost__q_k8_fixed__s38__259368a2",
+    "migrate_first": {
+     "role_samples": 2048,
+     "refine": false
+    }
+   }
+  },
+  {
+   "name": "post_g_move_ft10",
+   "layout": {
+    "kind": "cube8",
+    "dim": 3,
+    "seed": 0
+   },
+   "model": {
+    "core": "sernn",
+    "units": 100,
+    "activation": "relu",
+    "leak": 0.5,
+    "input_noise": 0.05,
+    "topology": "full",
+    "type_input": "none",
+    "io_separation": false,
+    "inter_cluster_scale": 1.0,
+    "cluster_gates": false,
+    "aux_tasks": false
+   },
+   "reg": {
+    "gamma": 0.03
+   },
+   "train.epochs": 10,
+   "finetune": {
+    "from_run": "v2_07_modular_boost__q_k8_fixed__s38__259368a2",
+    "migrate_first": {
+     "role_samples": 2048,
+     "refine": false
+    }
+   }
+  },
+  {
+   "name": "post_g_nomove_ft10",
+   "layout": {
+    "kind": "cube8",
+    "dim": 3,
+    "seed": 0
+   },
+   "model": {
+    "core": "sernn",
+    "units": 100,
+    "activation": "relu",
+    "leak": 0.5,
+    "input_noise": 0.05,
+    "topology": "full",
+    "type_input": "none",
+    "io_separation": false,
+    "inter_cluster_scale": 1.0,
+    "cluster_gates": false,
+    "aux_tasks": false
+   },
+   "reg": {
+    "gamma": 0.03
+   },
+   "train.epochs": 10,
+   "finetune": {
+    "from_run": "v2_07_modular_boost__q_k8_fixed__s38__259368a2"
+   }
+  },
+  {
+   "name": "post_a_move_only",
+   "layout": {
+    "kind": "cube8",
+    "dim": 3,
+    "seed": 0
+   },
+   "model": {
+    "core": "sernn",
+    "units": 100,
+    "activation": "relu",
+    "leak": 0.5,
+    "input_noise": 0.05,
+    "topology": "full",
+    "type_input": "none",
+    "io_separation": false,
+    "inter_cluster_scale": 1.0,
+    "cluster_gates": false,
+    "aux_tasks": false,
+    "dist_atten": 1.0
+   },
+   "reg": {
+    "gamma": 0.0
+   },
+   "train.epochs": 1,
+   "train.lr": 0.0,
+   "finetune": {
+    "from_run": "v2_14_position_only__q_k8_atten_fixed__s38__47763dfb",
+    "migrate_first": {
+     "role_samples": 2048,
+     "refine": false
+    }
+   }
+  },
+  {
+   "name": "post_a_move_ft10",
+   "layout": {
+    "kind": "cube8",
+    "dim": 3,
+    "seed": 0
+   },
+   "model": {
+    "core": "sernn",
+    "units": 100,
+    "activation": "relu",
+    "leak": 0.5,
+    "input_noise": 0.05,
+    "topology": "full",
+    "type_input": "none",
+    "io_separation": false,
+    "inter_cluster_scale": 1.0,
+    "cluster_gates": false,
+    "aux_tasks": false,
+    "dist_atten": 1.0
+   },
+   "reg": {
+    "gamma": 0.0
+   },
+   "train.epochs": 10,
+   "finetune": {
+    "from_run": "v2_14_position_only__q_k8_atten_fixed__s38__47763dfb",
+    "migrate_first": {
+     "role_samples": 2048,
+     "refine": false
+    }
+   }
+  },
+  {
+   "name": "post_a_nomove_ft10",
+   "layout": {
+    "kind": "cube8",
+    "dim": 3,
+    "seed": 0
+   },
+   "model": {
+    "core": "sernn",
+    "units": 100,
+    "activation": "relu",
+    "leak": 0.5,
+    "input_noise": 0.05,
+    "topology": "full",
+    "type_input": "none",
+    "io_separation": false,
+    "inter_cluster_scale": 1.0,
+    "cluster_gates": false,
+    "aux_tasks": false,
+    "dist_atten": 1.0
+   },
+   "reg": {
+    "gamma": 0.0
+   },
+   "train.epochs": 10,
+   "finetune": {
+    "from_run": "v2_14_position_only__q_k8_atten_fixed__s38__47763dfb"
+   }
+  }
+ ],
+ "seeds": [
+  38
+ ]
+}

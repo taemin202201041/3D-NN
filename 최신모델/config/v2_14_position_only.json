@@ -1,0 +1,67 @@
+{
+ "experiment": "v2_14_position_only",
+ "description": "[로컬, 빠른 판별] 11/30 사용자 아이디어: 노드를 끄는 요소(공간 벌점 γ)를 빼고 노드 위치로만 망을 조절한다. 순환 가중치에 exp(-거리/λ)를 곱해(λ 1.0, 거리 평균 1로 정규화, 감쇠 평균이 1이 되게 나눔: 같은 군집 ×2.0, 다른 군집 ×0.87. λ 0.5는 같은 군집 ×3.5라 첫 epoch 손실이 874로 폭주) 가까운 노드끼리만 강하게 연결되게 하고, γ = 0. 관련 노드를 해당 군집으로 하나씩 옮기면(단일 이동, epoch 5) 연결이 강해져 성능이 오르는지 본다. 이동 뒤 좌표는 과제 손실 기울기로 학습. 대조: 같은 감쇠 + 고정 / + 좌표 학습만, 그리고 γ 유지 + leaky ReLU(노드가 죽지 않게) + 단일 이동. 데이터 30%, 40 epoch, 8군집, seed 38 / 단일 이동 조건은 좌표 미세조정을 자기 군집 중심 반경 2.0 안으로 제한(refine_radius, v2_11에서 군집 붕괴 확인 후)",
+ "set": {
+  "paths.results_dir": "results_local",
+  "paths.features": "../local/clevrer/features_v2",
+  "data.subsample": 0.3,
+  "train.epochs": 40,
+  "train.patience": 0,
+  "layout.kind": "cube8"
+ },
+ "variants": [
+  {
+   "name": "q_k8_atten_migrate",
+   "reg.gamma": 0.0,
+   "model.dist_atten": 1.0,
+   "layout.dynamic": {
+    "method": "migrate",
+    "migrate_epochs": [
+     5
+    ],
+    "role_samples": 2048,
+    "refine": true,
+    "coord_lr": 0.01,
+    "repulsion": 0.01,
+    "min_dist": 0.5,
+    "refine_radius": 2.0
+   }
+  },
+  {
+   "name": "q_k8_atten_fixed",
+   "reg.gamma": 0.0,
+   "model.dist_atten": 1.0
+  },
+  {
+   "name": "q_k8_atten_position",
+   "reg.gamma": 0.0,
+   "model.dist_atten": 1.0,
+   "layout.dynamic": {
+    "method": "position",
+    "start_epoch": 5,
+    "coord_lr": 0.01,
+    "repulsion": 0.01,
+    "min_dist": 0.5
+   }
+  },
+  {
+   "name": "q_k8_leaky_migrate",
+   "model.activation": "leaky_relu",
+   "layout.dynamic": {
+    "method": "migrate",
+    "migrate_epochs": [
+     5
+    ],
+    "role_samples": 2048,
+    "refine": true,
+    "coord_lr": 0.01,
+    "repulsion": 0.01,
+    "min_dist": 0.5,
+    "refine_radius": 2.0
+   }
+  }
+ ],
+ "seeds": [
+  38
+ ]
+}
