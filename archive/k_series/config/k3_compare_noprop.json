@@ -1,0 +1,70 @@
+{
+ "experiment": "k3_compare_noprop",
+ "description": "k2와 같은 조건(PropNet 없음, 같은 고정 입력 인코더)의 비교 기준: 일반 seRNN(정적, 5x5x4 격자), LSTM, 정적 정사면체 군집 seRNN.",
+ "set": {
+  "data.perception": "nsdr",
+  "data.encoder": "NS-DR stage I+II outputs (proposals + PropNet predictions)",
+  "data.steps": 38,
+  "data.question_encoding": "word_seq",
+  "model.q_encoder": "mean_embed",
+  "data.question_types": [
+   "descriptive",
+   "explanatory",
+   "predictive",
+   "counterfactual"
+  ],
+  "data.train_scenes": [
+   0,
+   10000
+  ],
+  "data.val_scenes": [
+   10000,
+   12500
+  ],
+  "data.test_scenes": [
+   12500,
+   15000
+  ],
+  "model.answer_mask": true,
+  "train.select": "val_mean",
+  "train.epochs": 120,
+  "layout.dynamic.method": "fixed",
+  "layout.dynamic.open_epoch": 1,
+  "data.nsdr_question": "text",
+  "train.weight_decay": 0.0001,
+  "model.q_split": true,
+  "model.slot_wordemb": true,
+  "model.tokmatch": 8,
+  "model.slot_q": 64,
+  "data.nsdr_ours": "our_preds",
+  "data.nsdr_source": "proposals",
+  "model.frontend_from": "match:k1_pool_noprop",
+  "model.leak_alpha": 0.5,
+  "layout.kind": "tetra_clusters",
+  "reg.gamma": 0.03,
+  "layout.dynamic.min_dist": 0.5,
+  "layout.dynamic.repulsion": 0.01
+ },
+ "variants": [
+  {
+   "name": "sernn_static",
+   "layout.kind": "grid",
+   "layout.dynamic.method": "fixed"
+  },
+  {
+   "name": "lstm",
+   "model.cell": "lstm",
+   "reg.form": "none",
+   "model.leak_alpha": null,
+   "layout.kind": "grid",
+   "layout.dynamic.method": "fixed"
+  },
+  {
+   "name": "sernn_static_tetra",
+   "layout.dynamic.method": "fixed"
+  }
+ ],
+ "seeds": [
+  38
+ ]
+}

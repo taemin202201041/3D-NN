@@ -1,0 +1,79 @@
+{
+ "experiment": "k10_gamma0_6k",
+ "description": "k9 연장: γ 0.001과 0. γ=0이면 공간 벌점이 없으므로 E2 군집 역할이 벌점에서 오는지(배치 효과) 확인하는 대조군. 시드 38/39.",
+ "set": {
+  "data.perception": "nsdr",
+  "data.encoder": "NS-DR stage I+II outputs (proposals + PropNet predictions)",
+  "data.steps": 38,
+  "data.question_encoding": "word_seq",
+  "model.q_encoder": "mean_embed",
+  "data.question_types": [
+   "descriptive",
+   "explanatory",
+   "predictive",
+   "counterfactual"
+  ],
+  "data.train_scenes": [
+   0,
+   4000
+  ],
+  "data.val_scenes": [
+   4000,
+   5000
+  ],
+  "data.test_scenes": [
+   5000,
+   6000
+  ],
+  "model.answer_mask": true,
+  "train.select": "val_mean",
+  "train.epochs": 120,
+  "layout.dynamic.method": "fixed",
+  "layout.dynamic.open_epoch": 1,
+  "data.nsdr_question": "text",
+  "train.weight_decay": 0.0001,
+  "model.q_split": true,
+  "model.slot_wordemb": true,
+  "model.tokmatch": 8,
+  "model.slot_q": 64,
+  "data.nsdr_ours": "our_preds",
+  "data.nsdr_source": "proposals",
+  "layout.dynamic.min_dist": 0.5,
+  "layout.dynamic.repulsion": 0.01,
+  "data.vocab_from_train": true,
+  "model.frontend_from": "k5a_pool_6k__pool__s38__c55dd367",
+  "model.leak_alpha": 0.5,
+  "reg.gamma": 0.03,
+  "layout.dynamic.rswap_split": "train"
+ },
+ "variants": [
+  {
+   "name": "E2_role_swap_g0.001",
+   "layout.kind": "tetra_clusters",
+   "layout.dynamic.method": "role_swap",
+   "reg.gamma": 0.001
+  },
+  {
+   "name": "sernn_static_g0.001",
+   "layout.kind": "grid",
+   "layout.dynamic.method": "fixed",
+   "reg.gamma": 0.001
+  },
+  {
+   "name": "E2_role_swap_g0",
+   "layout.kind": "tetra_clusters",
+   "layout.dynamic.method": "role_swap",
+   "reg.gamma": 0.0
+  },
+  {
+   "name": "sernn_static_g0",
+   "layout.kind": "grid",
+   "layout.dynamic.method": "fixed",
+   "reg.gamma": 0.0
+  }
+ ],
+ "seeds": [
+  38,
+  39
+ ]
+}

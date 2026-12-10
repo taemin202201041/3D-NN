@@ -1,0 +1,8 @@
+# tested with Python 3.14, PyTorch 2.12 (CUDA 13.0), RTX 4070 Ti
+torch>=2.4
+numpy>=2.0
+scipy>=1.13
+scikit-learn>=1.5
+matplotlib>=3.8
+networkx>=3.0
+pycocotools>=2.0

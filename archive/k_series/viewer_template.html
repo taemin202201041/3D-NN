@@ -1,0 +1,171 @@
+<title>seRNN 노드 지도</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: question-type buttons on top, two runs side by side; each has a rotating 3D map, cluster ranking, cluster x type matrix. */
+:root{--bg:#f3f5f4;--panel:#fff;--ink:#1c2422;--muted:#5d6965;--line:#d6dbd8;--accent:#0f766e;--on:#fff;--edge:#8fa3b8;--err:#b91c1c;--body:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;--mono:Consolas,ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121716;--panel:#1a2120;--ink:#e4ebe8;--muted:#9aa7a2;--line:#2d3735;--accent:#3fb8aa;--on:#0b1413;--edge:#7288a0;--err:#f87171;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121716;--panel:#1a2120;--ink:#e4ebe8;--muted:#9aa7a2;--line:#2d3735;--accent:#3fb8aa;--on:#0b1413;--edge:#7288a0;--err:#f87171;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 32px}
+h1{font-size:1.35rem;margin:0}
+.sub{color:var(--muted);margin:2px 0 12px;font-size:.86rem;max-width:70ch}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label.ck{display:inline-flex;gap:5px;align-items:center;margin-right:10px;font-size:.86rem}
+.key{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--muted);font-size:.82rem}
+.key i{width:140px;height:10px;border-radius:5px;background:linear-gradient(90deg,rgb(37,99,235),rgb(203,208,214),rgb(220,38,38))}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.col{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0}
+select{font:inherit;width:100%;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+canvas{display:block;width:100%;height:420px;touch-action:none;cursor:grab}
+h2{font-size:.86rem;margin:12px 0 6px;color:var(--muted)}
+.acc{font-family:var(--mono);font-size:.82rem;margin:8px 0 0;overflow-wrap:anywhere}
+.rank{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center;font-size:.86rem}
+.rank .t{background:var(--bg);height:14px;border-radius:4px;overflow:hidden}
+.rank .t b{display:block;height:100%}
+.rank em{font-style:normal;font-family:var(--mono)}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.8rem;font-variant-numeric:tabular-nums}
+td,th{padding:4px 6px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left}
+th{color:var(--muted);font-weight:500}
+td.top{font-weight:700;box-shadow:inset 0 0 0 2px var(--accent)}
+#err{color:var(--err)}
+</style>
+<h1>seRNN 노드 지도</h1>
+<p class="sub">문제 유형을 고르면 그 유형에서 많이 쓰인 노드 순위대로 색이 바뀌어요. 그림을 끌면 두 그림이 함께 돌고, 휠로 확대해요.</p>
+<p id="err" hidden></p>
+<div class="bar" id="cats"></div>
+<div class="bar"><span class="key">가장 적게 <i></i> 가장 많이 (고른 유형 안에서의 노드 순위)</span></div>
+<div class="bar">
+<label class="ck" for="spin"><input type="checkbox" id="spin"> 자동 회전</label>
+<label class="ck" for="edges"><input type="checkbox" id="edges"> 강한 연결</label>
+<label class="ck" for="start"><input type="checkbox" id="start"> 시작 위치</label>
+<label class="ck" for="lab"><input type="checkbox" id="lab" checked> 군집 이름과 순위</label>
+</div>
+<div class="cols" id="cols"></div>
+<h2>실행 시간 (RTX 4070 Ti, 배치 256, 다른 작업 없이 3회 중앙값)</h2>
+<div class="wrap" id="time"></div>
+<script>
+const RUNS=/*RUNS*/[],TIME=/*TIME*/null;
+const $=id=>document.getElementById(id),css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+try{
+let cat=-1,rx=.35,ry=.6,zoom=1,drag=null;
+const CN=RUNS[0].categories;
+const NAMES={k2_tetra4_noprop__vswap__:"정사면체, 벡터 매칭 스왑",k2_tetra4_noprop__vswap_selfsim__:"정사면체, 벡터 매칭 스왑 + 자기 예측",k2_tetra4_noprop__position_mindist__:"정사면체, 위치 + 최소거리",k2_tetra4_noprop__position_mindist_selfsim__:"정사면체, 위치 + 최소거리 + 자기 예측",k3_compare_noprop__sernn_static__:"일반 seRNN (정적, 5x5x4 격자)",k3_compare_noprop__sernn_static_tetra__:"정적 seRNN (정사면체 군집)",k4_roles_noprop__A_io_split__:"A 입출력 분리 (영상 C0, 질문 C1, 답 C3)",k4_roles_noprop__B_gate__:"B 질문별 군집 문",k4_roles_noprop__B_gate_strong__:"B 질문별 군집 문 (강하게)",k4_roles_noprop__C_aux__:"C 군집별 보조 과제",k4_roles_noprop__D_cross__:"D 군집 사이 연결 3배 비용",k4_roles_noprop__E2_role_swap__:"E2 역할 기준 스왑",f2_sernn__sernn_leak0:"일반 seRNN (정적 격자, PropNet 사용)",f2_cores__sernn_leak0:"위치 이동 seRNN (격자, PropNet 사용)"};
+const nm=r=>{const k=Object.keys(NAMES).find(k=>r.run_id.startsWith(k));return (k?NAMES[k]:r.run_id)+", 시드 "+r.info.seed};
+const val=(r,c)=>c<0?r.usage:r.relative[c].map((v,i)=>v*r.usage[i]);
+const nk=r=>Math.max(...r.clusters)+1;
+// mean activity per node of each cluster, as a share over clusters (cluster size does not matter)
+function share(r,c){
+  const v=val(r,c),k=nk(r),s=Array(k).fill(0),n=Array(k).fill(0);
+  r.clusters.forEach((l,i)=>{s[l]+=v[i];n[l]++});
+  const m=s.map((x,j)=>n[j]?x/n[j]:0),t=m.reduce((a,b)=>a+b,0)||1;
+  return{n,share:m.map(x=>x/t)};
+}
+const mix=(a,b,t)=>a.map((x,i)=>Math.round(x+(b[i]-x)*t));
+function heat(t){const c=t<.5?mix([37,99,235],[203,208,214],t*2):mix([203,208,214],[220,38,38],t*2-1);return"rgb("+c+")"}
+// tied values (inactive nodes) share one rank
+function ranks(v){const s=[...v].sort((a,b)=>a-b),n=v.length-1;return v.map(x=>(s.indexOf(x)+s.lastIndexOf(x))/2/n)}
+const VIEW=[];
+const pick=(...p)=>{for(const x of p){const i=RUNS.findIndex(r=>r.run_id.startsWith(x));if(i>=0)return i}return 0};
+[pick("k2_tetra4_noprop__position_mindist__"),pick("k3_compare_noprop__sernn_static__","f2_sernn")].forEach((ri,c)=>{
+  const el=document.createElement("div");el.className="col";
+  el.innerHTML=`<select id="run${c}" aria-label="실행 ${c+1}">${RUNS.map((r,i)=>`<option value="${i}">${nm(r)}</option>`).join("")}</select><p class="acc"></p><canvas id="cv${c}"></canvas><h2 class="rt"></h2><div class="rank"></div><h2>군집 x 문제 유형: 노드당 평균 활성의 군집별 비율(%), 테두리 = 그 유형에서 1위</h2><div class="wrap"><table class="ct"></table></div><div class="roles"></div>`;
+  $("cols").appendChild(el);
+  const s=el.querySelector("select");s.value=ri;
+  const cv=el.querySelector("canvas");VIEW.push({el,s,cv});
+  s.onchange=all;
+  cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
+  cv.onpointermove=e=>{if(!drag)return;ry+=(e.clientX-drag[0])*.01;rx+=(e.clientY-drag[1])*.01;rx=Math.max(-1.55,Math.min(1.55,rx));drag=[e.clientX,e.clientY];draw()};
+  cv.onpointerup=cv.onpointercancel=()=>{drag=null};
+  cv.addEventListener("wheel",e=>{e.preventDefault();zoom=Math.max(.5,Math.min(4,zoom*Math.exp(-e.deltaY*.001)));draw()},{passive:false});
+});
+const all1=["전체",...CN];
+$("cats").innerHTML=all1.map((c,i)=>`<button id="c${i}" data-i="${i-1}">${c}</button>`).join("");
+$("cats").onclick=e=>{if(e.target.dataset.i!=null){cat=+e.target.dataset.i;all()}};
+function order(sh){return sh.share.map((x,i)=>i).sort((x,y)=>sh.share[y]-sh.share[x])}
+function info(v){
+  const r=RUNS[+v.s.value],a=r.accuracy,q=[a.per_option[0],...a.per_question],sh=share(r,cat),ord=order(sh);
+  v.el.querySelector(".acc").textContent=`질문당 4개 평균 ${(q.reduce((x,y)=>x+y,0)/4).toFixed(3)} | `+["서술","설명","예측","반사실"].map((n,i)=>n+" "+q[i].toFixed(3)).join(", ")+` | 배선 ${r.info.wiring_cost==null?"-":r.info.wiring_cost.toFixed(0)}`;
+  v.el.querySelector(".rt").textContent=`${all1[cat+1]}에서 많이 쓰인 군집 순위`;
+  const mx=sh.share[ord[0]]||1;
+  v.el.querySelector(".rank").innerHTML=ord.map((c,i)=>`<span>${i+1}위 C${c} (${sh.n[c]}개)</span><div class="t"><b style="width:${100*sh.share[c]/mx}%;background:${heat(ord.length<2?1:1-i/(ord.length-1))}"></b></div><em>${(100*sh.share[c]).toFixed(1)}%</em>`).join("");
+  const S=CN.map((_,j)=>share(r,j));
+  roles(v,r);
+  v.el.querySelector("table.ct").innerHTML="<tr><th>군집</th>"+CN.map(c=>`<th>${c.replace("서술:","")}</th>`).join("")+"</tr>"+sh.n.map((n,c)=>`<tr><td>C${c} (${n})</td>`+S.map(s=>`<td class="${s.share[c]===Math.max(...s.share)?"top":""}">${(100*s.share[c]).toFixed(0)}</td>`).join("")+"</tr>").join("");
+}
+const CC=["#0f766e","#c2410c","#4f46e5","#a16207","#be185d","#15803d","#0369a1","#7c3aed"];
+function roles(v,r){
+  const box=v.el.querySelector(".roles"),R=r.roles;
+  if(!R){box.innerHTML=`<h2>역할 분석</h2><p class="sub">이 실행은 역할 분석을 아직 하지 않았어요.</p>`;return}
+  const ks=Object.keys(R.time).filter(k=>R.silence["C"+k]);
+  const tsel=cat<0?null:cat;
+  let h=`<h2>시간에 따른 군집 활성 (${tsel==null?"전체 평균":all1[cat+1]}) · 세로 점선 = 영상 끝(26단계), 뒤는 질문만 보고 생각하는 구간</h2><canvas class="tl" style="height:170px;cursor:default"></canvas>`;
+  h+=`<div class="key">${ks.map(k=>`<span><b style="color:${CC[k%8]}">━</b> C${k}</span>`).join(" ")}</div>`;
+  if(R.gate){
+    h+=`<h2>질문이 군집마다 연 문의 크기 (0 = 닫힘, 1 = 열림), 테두리 = 그 유형에서 가장 많이 연 군집</h2><div class="wrap"><table><tr><th>군집</th>${CN.map(c=>`<th>${c.replace("서술:","")}</th>`).join("")}</tr>`;
+    for(let k=0;k<4;k++){h+=`<tr><td>C${k}</td>${R.gate.map(row=>`<td class="${row[k]===Math.max(...row)?"top":""}">${row[k].toFixed(2)}</td>`).join("")}</tr>`}
+    h+=`</table></div><p class="sub">군집은 시작 꼭짓점 기준이에요. 이 모델은 노드가 움직이지 않아요.</p>`;
+  }
+  const b=R.base,f=x=>(100*x).toFixed(0);
+  h+=`<h2>군집을 끄면 어떤 실수가 늘어나나</h2><div class="wrap"><table><tr><th>끈 군집</th><th>개수 평균 오차</th><th>설명 "맞다"%</th><th>예측 "맞다"%</th><th>반사실 "맞다"%</th></tr>`;
+  h+=`<tr><td>끄지 않음</td><td>${b.count_bias>=0?"+":""}${b.count_bias.toFixed(2)}</td>${b.mc_says_correct.map(x=>`<td>${f(x)}</td>`).join("")}</tr>`;
+  ks.forEach(k=>{const e=R.silence["C"+k];h+=`<tr><td>C${k}</td><td>${e.count_bias>=0?"+":""}${e.count_bias.toFixed(2)}</td>${e.mc_says_correct.map((x,i)=>`<td style="${Math.abs(x-b.mc_says_correct[i])>.1?"font-weight:700":""}">${f(x)}</td>`).join("")}</tr>`});
+  h+=`</table></div><p class="sub">개수 오차: +는 실제보다 많이, -는 적게 셈. 정답 중 "맞다" 비율은 약 50%. 10%p 넘게 바뀐 칸은 굵게.</p>`;
+  const G=[["물체 수",t=>t==="물체 수"],["색",t=>t.startsWith("색:")],["재질",t=>t.startsWith("재질:")],["모양",t=>t.startsWith("모양:")],["빠른 움직임",t=>t==="빠르게 움직임"],["근접",t=>t.startsWith("두 물체")],["등장",t=>t==="물체 등장"]];
+  const avg=(s,fn)=>{const a=Object.entries(s).filter(([t,x])=>fn(t)&&x!=null).map(([,x])=>x);return a.length?a.reduce((p,q)=>p+q,0)/a.length:null};
+  h+=`<h2>군집 활성으로 장면 정보를 읽어낼 수 있나 (노드 12개 기준, 균형 정확도)</h2><div class="wrap"><table><tr><th>노드</th>${G.map(g=>`<th>${g[0]}</th>`).join("")}</tr>`;
+  Object.entries(R.probe).forEach(([g,p])=>{h+=`<tr><td>${g}${g.startsWith("C")?` (${p.n})`:""}</td>${G.map(x=>{const a=avg(p.scores,x[1]);return`<td>${a==null?"-":a.toFixed(2)}</td>`}).join("")}</tr>`});
+  h+=`</table></div><p class="sub">우연 수준: 물체 수 약 0.14, 나머지 0.50. 군집 값이 "무작위 12"와 비슷하면 그 정보를 특별히 담고 있지 않다는 뜻이에요.</p>`;
+  box.innerHTML=h;
+  const cv=box.querySelector("canvas.tl"),d=window.devicePixelRatio||1,W=cv.clientWidth,H=170;if(!W)return;
+  cv.width=W*d;cv.height=H*d;const g=cv.getContext("2d");g.setTransform(d,0,0,d,0,0);
+  const L=34,B=20,T=R.time[ks[0]][0].length,ser=ks.map(k=>tsel==null?R.time[k][0].map((_,t)=>R.time[k].reduce((a,row)=>a+row[t],0)/8):R.time[k][tsel]);
+  const mx=Math.max(...ser.flat(),1e-6),X=t=>L+(W-L-8)*t/(T-1),Y=y=>H-B-(H-B-8)*y/mx;
+  g.strokeStyle=css("--line");g.fillStyle=css("--muted");g.font="11px "+css("--body");g.lineWidth=1;
+  [0,mx/2,mx].forEach(y=>{g.beginPath();g.moveTo(L,Y(y));g.lineTo(W-8,Y(y));g.stroke();g.fillText(y.toFixed(2),2,Y(y)+4)});
+  [0,13,26,37].forEach(t=>g.fillText(t,X(t)-4,H-4));
+  g.setLineDash([4,4]);g.strokeStyle=css("--muted");g.beginPath();g.moveTo(X(R.obs),8);g.lineTo(X(R.obs),H-B);g.stroke();g.setLineDash([]);
+  ser.forEach((s,i)=>{g.strokeStyle=CC[ks[i]%8];g.lineWidth=2;g.beginPath();s.forEach((y,t)=>t?g.lineTo(X(t),Y(y)):g.moveTo(X(t),Y(y)));g.stroke()});
+}
+function drawV(v){
+  const r=RUNS[+v.s.value],cv=v.cv,d=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+  if(!W)return;
+  if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
+  const g=cv.getContext("2d");g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
+  const E=r.end,ctr=[0,1,2].map(k=>{const a=E.map(p=>p[k]);return(Math.min(...a)+Math.max(...a))/2}),R=Math.max(...E.map(p=>Math.hypot(...p.map((x,k)=>x-ctr[k]))))||1;
+  const sc=Math.min(W,H)*.4/R*zoom,cy=Math.cos(ry),sy=Math.sin(ry),cx=Math.cos(rx),sx=Math.sin(rx);
+  const P=p=>{const[x,y,z]=p.map((t,k)=>t-ctr[k]);const X=x*cy+z*sy,Z=-x*sy+z*cy,Y=y*cx-Z*sx,D=y*sx+Z*cx,f=1/(1-D/(R*5));return[W/2+X*sc*f,H/2-Y*sc*f,D/R,f]};
+  const pts=E.map(P),t=ranks(val(r,cat)),ord=order(share(r,cat));
+  if($("edges").checked){g.strokeStyle=css("--edge");g.globalAlpha=.35;g.beginPath();r.edges.forEach(([i,j])=>{g.moveTo(pts[i][0],pts[i][1]);g.lineTo(pts[j][0],pts[j][1])});g.stroke();g.globalAlpha=1}
+  if($("start").checked){g.fillStyle=css("--muted");g.globalAlpha=.5;r.start.map(P).forEach(p=>g.fillRect(p[0]-1.5,p[1]-1.5,3,3));g.globalAlpha=1}
+  g.strokeStyle=css("--ink");g.lineWidth=.6;
+  pts.map((p,i)=>i).sort((a,b)=>pts[a][2]-pts[b][2]).forEach(i=>{const p=pts[i];g.beginPath();g.arc(p[0],p[1],Math.max(2,(4+4*t[i])*p[3]*Math.sqrt(zoom)),0,7);g.fillStyle=heat(t[i]);g.fill();g.stroke()});
+  if($("lab").checked){
+    g.font="600 13px "+css("--body");g.textAlign="center";
+    ord.forEach((c,i)=>{
+      const m=E.filter((_,k)=>r.clusters[k]===c);if(!m.length)return;
+      const p=P([0,1,2].map(k=>m.reduce((a,q)=>a+q[k],0)/m.length)),s=`C${c} ${i+1}위`,w=g.measureText(s).width+10;
+      g.globalAlpha=.8;g.fillStyle=css("--panel");g.fillRect(p[0]-w/2,p[1]-10,w,20);g.globalAlpha=1;
+      g.strokeStyle=i?css("--line"):css("--accent");g.lineWidth=i?1:2;g.strokeRect(p[0]-w/2,p[1]-10,w,20);
+      g.fillStyle=css("--ink");g.fillText(s,p[0],p[1]+5);
+    });
+  }
+}
+function draw(){VIEW.forEach(drawV)}
+function all(){document.querySelectorAll("#cats button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.i===cat));VIEW.forEach(info);draw()}
+["edges","start","lab"].forEach(i=>{$(i).onchange=draw});
+(function loop(){if($("spin").checked&&!drag){ry+=.006;draw()}requestAnimationFrame(loop)})();
+new ResizeObserver(draw).observe($("cols"));
+new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+if(TIME){
+  const T={lstm:"LSTM (cuDNN 가속)",lstm_loop:"LSTM (seRNN처럼 파이썬 반복)",rnn:"RNN (벌점 없음)",sernn_static:"일반 seRNN (정적)",sernn_position:"동적 seRNN (위치)",sernn_vswap:"동적 seRNN (벡터 매칭 스왑)",sernn_position_selfsim:"동적 seRNN (위치) + 자기 예측"};
+  $("time").innerHTML="<table><tr><th>모델</th><th>코어 파라미터</th><th>학습 1스텝 ms</th><th>학습 1에포크 초</th><th>추론 1배치 ms</th><th>코어만 추론 ms</th></tr>"+Object.keys(TIME.cores).map(k=>{const c=TIME.cores[k];return`<tr><td>${T[k]}</td><td>${c.params_core.toLocaleString()}</td><td>${c.train_step_ms.toFixed(1)}</td><td>${c.epoch_train_s.toFixed(1)}</td><td>${c.infer_batch_ms.toFixed(1)}</td><td>${c.core_infer_ms.toFixed(2)}</td></tr>`}).join("")+"</table>";
+}
+all();
+}catch(e){$("err").hidden=false;$("err").textContent="화면을 그리지 못했어요: "+e.message}
+</script>

@@ -1,0 +1,61 @@
+{
+ "experiment": "k8_posrole_6k",
+ "description": "정사면체 군집에서 위치 학습(+최소거리)과 역할 기준 스왑(E2)을 함께. 위치 학습의 정확도 이득(+0.02)과 E2의 군집 역할 일치를 동시에 얻는지. 입력부는 k5a 시드 38 고정, 시드 38/39/40.",
+ "set": {
+  "data.perception": "nsdr",
+  "data.encoder": "NS-DR stage I+II outputs (proposals + PropNet predictions)",
+  "data.steps": 38,
+  "data.question_encoding": "word_seq",
+  "model.q_encoder": "mean_embed",
+  "data.question_types": [
+   "descriptive",
+   "explanatory",
+   "predictive",
+   "counterfactual"
+  ],
+  "data.train_scenes": [
+   0,
+   4000
+  ],
+  "data.val_scenes": [
+   4000,
+   5000
+  ],
+  "data.test_scenes": [
+   5000,
+   6000
+  ],
+  "model.answer_mask": true,
+  "train.select": "val_mean",
+  "train.epochs": 120,
+  "layout.dynamic.method": "fixed",
+  "layout.dynamic.open_epoch": 1,
+  "data.nsdr_question": "text",
+  "train.weight_decay": 0.0001,
+  "model.q_split": true,
+  "model.slot_wordemb": true,
+  "model.tokmatch": 8,
+  "model.slot_q": 64,
+  "data.nsdr_ours": "our_preds",
+  "data.nsdr_source": "proposals",
+  "layout.dynamic.min_dist": 0.5,
+  "layout.dynamic.repulsion": 0.01,
+  "data.vocab_from_train": true,
+  "model.frontend_from": "k5a_pool_6k__pool__s38__c55dd367",
+  "model.leak_alpha": 0.5,
+  "reg.gamma": 0.03,
+  "layout.dynamic.rswap_split": "train"
+ },
+ "variants": [
+  {
+   "name": "position_role",
+   "layout.kind": "tetra_clusters",
+   "layout.dynamic.method": "position_role"
+  }
+ ],
+ "seeds": [
+  38,
+  39,
+  40
+ ]
+}
