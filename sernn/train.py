@@ -673,6 +673,27 @@ def cluster_merge_step(core, cfg_dyn, ep) -> int:
     n = 0
     if ep < cfg_dyn.get("merge_start", 1):
         return 0
+    if cfg_dyn.get("snap_merge"):                 # 12/07 ablation "merge only": no gradual movement (coord_lr 0). Every
+        if ep % cfg_dyn.get("ovl_every", 10):     # ovl_every epochs, allowed pairs (overlap / size rule) merge greedily by
+            return 0                              # overlap, each cluster at most once per step; the merged-in cluster is
+        used = set()                              # translated rigidly onto the centre of the cluster it joins.
+        while True:
+            ids_t = torch.unique(lab); ids = ids_t.tolist()
+            if len(ids) < 2:
+                break
+            o = torch.where(merge_allowed(core, cfg_dyn, ids_t), core.ovl[ids_t][:, ids_t], torch.full((len(ids), len(ids)), -1.0, device=lab.device))
+            o.fill_diagonal_(-1.0)
+            for c in used:
+                o[ids.index(c), :] = -1.0; o[:, ids.index(c)] = -1.0
+            v, ix = o.flatten().max(0)
+            if float(v) < 0:
+                break
+            a, b = sorted((ids[int(ix) // len(ids)], ids[int(ix) % len(ids)]))
+            ma, mb = lab == a, lab == b
+            core.coord.data[mb] += core.coord.data[ma].mean(0) - core.coord.data[mb].mean(0)
+            lab[mb] = a; used.add(a); n += 1
+        core.labels = lab.cpu().numpy()
+        return n
     while True:
         ids_t = torch.unique(lab)
         ids = ids_t.tolist()

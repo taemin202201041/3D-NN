@@ -1,0 +1,470 @@
+[
+ {
+  "label": "LSTM",
+  "exp": "v2_32_e5_arch",
+  "name": "F1_E5_lstm",
+  "n": 3,
+  "mean": {
+   "mean4": 84.94666666666667,
+   "descriptive_per_option": 91.07666666666667,
+   "explanatory_per_question": 91.18,
+   "predictive_per_question": 87.47,
+   "counterfactual_per_question": 70.05333333333333
+  },
+  "sd4": 0.2742869543622715,
+  "T4_min": 59,
+  "per_seed": {
+   "38": {
+    "mean4": 85.1,
+    "src": "T4",
+    "min": 59,
+    "Q": null,
+    "clusters": null
+   },
+   "40": {
+    "mean4": 85.11,
+    "src": "local",
+    "min": 53,
+    "Q": null,
+    "clusters": null
+   },
+   "42": {
+    "mean4": 84.63000000000001,
+    "src": "local",
+    "min": 49,
+    "Q": null,
+    "clusters": null
+   }
+  },
+  "params": 690400
+ },
+ {
+  "label": "일반 RNN (γ 0)",
+  "exp": "v2_32_e5_arch",
+  "name": "F2_E5_rnn_g0",
+  "n": 3,
+  "mean": {
+   "mean4": 84.51333333333334,
+   "descriptive_per_option": 89.20666666666666,
+   "explanatory_per_question": 91.19666666666667,
+   "predictive_per_question": 87.75,
+   "counterfactual_per_question": 69.91
+  },
+  "sd4": 0.44162578427140453,
+  "T4_min": 57,
+  "per_seed": {
+   "38": {
+    "mean4": 84.21,
+    "src": "T4",
+    "min": 57,
+    "Q": 0.1528,
+    "clusters": null
+   },
+   "40": {
+    "mean4": 85.02,
+    "src": "local",
+    "min": 78,
+    "Q": 0.1631,
+    "clusters": null
+   },
+   "42": {
+    "mean4": 84.31,
+    "src": "local",
+    "min": 43,
+    "Q": 0.16,
+    "clusters": null
+   }
+  },
+  "params": 172500
+ },
+ {
+  "label": "seRNN 격자",
+  "exp": "v2_32_e5_arch",
+  "name": "F3_E5_sernn_grid_d3",
+  "n": 3,
+  "mean": {
+   "mean4": 81.04333333333334,
+   "descriptive_per_option": 87.21666666666667,
+   "explanatory_per_question": 90.19666666666667,
+   "predictive_per_question": 82.48,
+   "counterfactual_per_question": 64.28333333333333
+  },
+  "sd4": 0.3197394772831977,
+  "T4_min": 68,
+  "per_seed": {
+   "38": {
+    "mean4": 81.39,
+    "src": "T4",
+    "min": 68,
+    "Q": 0.0714,
+    "clusters": null
+   },
+   "40": {
+    "mean4": 80.97999999999999,
+    "src": "local",
+    "min": 78,
+    "Q": 0.0614,
+    "clusters": null
+   },
+   "42": {
+    "mean4": 80.76,
+    "src": "local",
+    "min": 89,
+    "Q": 0.0675,
+    "clusters": null
+   }
+  },
+  "params": 172500
+ },
+ {
+  "label": "정사면체 + 좌표 학습",
+  "exp": "v2_37_unified",
+  "name": "U1_E5_tetra_position",
+  "n": 3,
+  "mean": {
+   "mean4": 82.95,
+   "descriptive_per_option": 88.71333333333334,
+   "explanatory_per_question": 90.59666666666666,
+   "predictive_per_question": 85.57333333333334,
+   "counterfactual_per_question": 66.91666666666667
+  },
+  "sd4": 0.13228756555322754,
+  "T4_min": null,
+  "per_seed": {
+   "38": {
+    "mean4": 82.89999999999999,
+    "src": "local",
+    "min": 87,
+    "Q": 0.1719,
+    "clusters": null
+   },
+   "40": {
+    "mean4": 83.1,
+    "src": "local",
+    "min": 87,
+    "Q": 0.074,
+    "clusters": null
+   },
+   "42": {
+    "mean4": 82.85,
+    "src": "local",
+    "min": 74,
+    "Q": 0.3069,
+    "clusters": null
+   }
+  },
+  "params": 172800
+ },
+ {
+  "label": "8곳 고정 거리 1제곱",
+  "exp": "v2_24_obj_improve",
+  "name": "E5_pairs",
+  "n": 3,
+  "mean": {
+   "mean4": 81.12,
+   "descriptive_per_option": 87.5,
+   "explanatory_per_question": 90.25333333333333,
+   "predictive_per_question": 82.63000000000001,
+   "counterfactual_per_question": 64.09666666666666
+  },
+  "sd4": 0.8126499861563986,
+  "T4_min": null,
+  "per_seed": {
+   "38": {
+    "mean4": 81.34,
+    "src": "T4",
+    "min": null,
+    "Q": 0.1265,
+    "clusters": null
+   },
+   "40": {
+    "mean4": 80.22,
+    "src": "T4",
+    "min": null,
+    "Q": 0.1546,
+    "clusters": null
+   },
+   "42": {
+    "mean4": 81.8,
+    "src": "local",
+    "min": 74,
+    "Q": 0.1345,
+    "clusters": null
+   }
+  },
+  "params": null
+ },
+ {
+  "label": "8곳 고정 거리 2제곱",
+  "exp": "v2_26_e5_next",
+  "name": "P2_E5_dist_squared",
+  "n": 3,
+  "mean": {
+   "mean4": 83.06333333333333,
+   "descriptive_per_option": 88.42999999999999,
+   "explanatory_per_question": 90.60333333333334,
+   "predictive_per_question": 86.19333333333333,
+   "counterfactual_per_question": 67.02666666666667
+  },
+  "sd4": 0.4692902442341309,
+  "T4_min": null,
+  "per_seed": {
+   "38": {
+    "mean4": 82.73,
+    "src": "T4",
+    "min": null,
+    "Q": 0.4245,
+    "clusters": null
+   },
+   "40": {
+    "mean4": 82.86,
+    "src": "local",
+    "min": 82,
+    "Q": 0.3879,
+    "clusters": null
+   },
+   "42": {
+    "mean4": 83.6,
+    "src": "local",
+    "min": 85,
+    "Q": 0.3879,
+    "clusters": null
+   }
+  },
+  "params": null
+ },
+ {
+  "label": "8곳 고정 거리 3제곱",
+  "exp": "v2_27_e5_power",
+  "name": "P3_E5_dist_pow3",
+  "n": 3,
+  "mean": {
+   "mean4": 83.7,
+   "descriptive_per_option": 88.94,
+   "explanatory_per_question": 90.60333333333334,
+   "predictive_per_question": 86.81333333333333,
+   "counterfactual_per_question": 68.43333333333334
+  },
+  "sd4": 0.3218695387886251,
+  "T4_min": 83,
+  "per_seed": {
+   "38": {
+    "mean4": 84.04,
+    "src": "T4",
+    "min": null,
+    "Q": 0.5841,
+    "clusters": null
+   },
+   "40": {
+    "mean4": 83.66,
+    "src": "T4",
+    "min": 83,
+    "Q": 0.6997,
+    "clusters": null
+   },
+   "42": {
+    "mean4": 83.39999999999999,
+    "src": "T4",
+    "min": 86,
+    "Q": 0.6598,
+    "clusters": null
+   }
+  },
+  "params": null
+ },
+ {
+  "label": "2제곱 + 군집 통합",
+  "exp": "v2_29_e5_cluster",
+  "name": "D1_merge_from30_min4",
+  "n": 3,
+  "mean": {
+   "mean4": 84.67333333333333,
+   "descriptive_per_option": 89.85333333333332,
+   "explanatory_per_question": 91.10000000000001,
+   "predictive_per_question": 87.99333333333334,
+   "counterfactual_per_question": 69.74000000000001
+  },
+  "sd4": 0.23755701070129415,
+  "T4_min": 81,
+  "per_seed": {
+   "38": {
+    "mean4": 84.39999999999999,
+    "src": "T4",
+    "min": 81,
+    "Q": 0.244,
+    "clusters": 4
+   },
+   "40": {
+    "mean4": 84.83000000000001,
+    "src": "T4",
+    "min": 78,
+    "Q": 0.1285,
+    "clusters": 4
+   },
+   "42": {
+    "mean4": 84.78999999999999,
+    "src": "T4",
+    "min": 78,
+    "Q": 0.4149,
+    "clusters": 4
+   }
+  },
+  "params": 172800
+ },
+ {
+  "label": "최종: 3제곱 + 통합 (10 epoch마다)",
+  "exp": "v2_33_act_train",
+  "name": "V0_D2_P3_merge_cap45_act_train",
+  "n": 3,
+  "mean": {
+   "mean4": 84.5,
+   "descriptive_per_option": 89.63,
+   "explanatory_per_question": 91.03666666666666,
+   "predictive_per_question": 87.37666666666667,
+   "counterfactual_per_question": 69.95
+  },
+  "sd4": 0.5670978751503136,
+  "T4_min": 103,
+  "per_seed": {
+   "38": {
+    "mean4": 84.94,
+    "src": "T4",
+    "min": 103,
+    "Q": 0.3854,
+    "clusters": 4
+   },
+   "40": {
+    "mean4": 84.7,
+    "src": "local",
+    "min": 136,
+    "Q": 0.1403,
+    "clusters": 3
+   },
+   "42": {
+    "mean4": 83.86,
+    "src": "local",
+    "min": 98,
+    "Q": 0.2973,
+    "clusters": 4
+   }
+  },
+  "params": 172800
+ },
+ {
+  "label": "최종, 5 epoch마다",
+  "exp": "v2_37_unified",
+  "name": "U2_final_every5",
+  "n": 3,
+  "mean": {
+   "mean4": 84.89333333333333,
+   "descriptive_per_option": 89.81,
+   "explanatory_per_question": 91.33666666666667,
+   "predictive_per_question": 88.16333333333333,
+   "counterfactual_per_question": 70.26
+  },
+  "sd4": 0.33501243758006116,
+  "T4_min": null,
+  "per_seed": {
+   "38": {
+    "mean4": 84.69,
+    "src": "local",
+    "min": 143,
+    "Q": 0.1756,
+    "clusters": 5
+   },
+   "40": {
+    "mean4": 85.28,
+    "src": "local",
+    "min": 119,
+    "Q": 0.1386,
+    "clusters": 3
+   },
+   "42": {
+    "mean4": 84.71,
+    "src": "local",
+    "min": 86,
+    "Q": 0.1935,
+    "clusters": 4
+   }
+  },
+  "params": 172800
+ },
+ {
+  "label": "최종, 20 epoch마다",
+  "exp": "v2_37_unified",
+  "name": "U3_final_every20",
+  "n": 3,
+  "mean": {
+   "mean4": 84.71,
+   "descriptive_per_option": 89.87666666666667,
+   "explanatory_per_question": 91.33666666666667,
+   "predictive_per_question": 88.01,
+   "counterfactual_per_question": 69.62333333333333
+  },
+  "sd4": 0.25865034312755064,
+  "T4_min": null,
+  "per_seed": {
+   "38": {
+    "mean4": 84.66,
+    "src": "local",
+    "min": 107,
+    "Q": 0.152,
+    "clusters": 4
+   },
+   "40": {
+    "mean4": 84.48,
+    "src": "local",
+    "min": 101,
+    "Q": 0.2263,
+    "clusters": 4
+   },
+   "42": {
+    "mean4": 84.99,
+    "src": "local",
+    "min": 99,
+    "Q": 0.1721,
+    "clusters": 4
+   }
+  },
+  "params": 172800
+ },
+ {
+  "label": "최종, 30 epoch마다",
+  "exp": "v2_37_unified",
+  "name": "U4_final_every30",
+  "n": 3,
+  "mean": {
+   "mean4": 84.42666666666666,
+   "descriptive_per_option": 89.75666666666666,
+   "explanatory_per_question": 90.82666666666667,
+   "predictive_per_question": 87.52666666666667,
+   "counterfactual_per_question": 69.59333333333333
+  },
+  "sd4": 0.14189197769195308,
+  "T4_min": null,
+  "per_seed": {
+   "38": {
+    "mean4": 84.3,
+    "src": "local",
+    "min": 88,
+    "Q": 0.2061,
+    "clusters": 4
+   },
+   "40": {
+    "mean4": 84.39999999999999,
+    "src": "local",
+    "min": 97,
+    "Q": 0.2112,
+    "clusters": 3
+   },
+   "42": {
+    "mean4": 84.58,
+    "src": "local",
+    "min": 94,
+    "Q": 0.2775,
+    "clusters": 5
+   }
+  },
+  "params": 172800
+ }
+]

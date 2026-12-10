@@ -16,6 +16,6 @@ src/**/results/coords/
 # 환경 변수
 .env
 
-# 최신모델 v2 실행 결과(각자 생성)
-최신모델/**/results/
-최신모델/**/__pycache__/
+# sernn v2 실행 결과(각자 생성)
+sernn/**/results/
+sernn/**/__pycache__/

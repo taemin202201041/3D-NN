@@ -1,0 +1,130 @@
+{
+ "experiment": "v2_37_unified",
+ "description": "12/05 발표용 통일 실행(로컬 RTX 4070 Ti). E5 입력, 영상 15,000개, 120 epoch, γ 0.03, 기존 1단계 인코더, act_split train. (1) 초기 동적 이동(정사면체 + 좌표 학습)을 E5 입력으로 다시. (2) 최종 모델(V0: 8곳 + 거리 3제곱 + 군집 통합)에서 겹침 측정·통합 주기 ovl_every 10 대신 5 / 20 / 30. (3) 12/07 원인 분리: U5 이동만(군집 통째 이동·밀어냄은 그대로, 끌어당김·합치기 없음), U6 합치기만(좌표 학습 없음, 10 epoch마다 겹침 0.6 이상·크기 45 이하 쌍을 겹침 큰 순으로 합치고 합쳐지는 군집을 상대 중심으로 옮김).",
+ "set": {
+  "model.obj": {
+   "feat": "concat",
+   "pair": true
+  },
+  "train.act_split": "train"
+ },
+ "variants": [
+  {
+   "name": "U1_E5_tetra_position",
+   "layout.kind": "tetra",
+   "layout.dynamic": {
+    "method": "position",
+    "coord_lr": 0.01,
+    "start_epoch": 1,
+    "repulsion": 0.01,
+    "min_dist": 0.5
+   }
+  },
+  {
+   "name": "U2_final_every5",
+   "layout.kind": "cube8",
+   "model.dist_power": 3.0,
+   "layout.dynamic": {
+    "method": "cluster_merge",
+    "coord_lr": 0.01,
+    "box_margin": 4.0,
+    "floor_max": 6.0,
+    "w_att": 0.01,
+    "w_floor": 1.0,
+    "merge_dist": 1.5,
+    "ovl_every": 5,
+    "ovl_samples": 2048,
+    "merge_start": 30,
+    "merge_min_overlap": 0.6,
+    "max_size": 45,
+    "block_gap": 3.0
+   }
+  },
+  {
+   "name": "U3_final_every20",
+   "layout.kind": "cube8",
+   "model.dist_power": 3.0,
+   "layout.dynamic": {
+    "method": "cluster_merge",
+    "coord_lr": 0.01,
+    "box_margin": 4.0,
+    "floor_max": 6.0,
+    "w_att": 0.01,
+    "w_floor": 1.0,
+    "merge_dist": 1.5,
+    "ovl_every": 20,
+    "ovl_samples": 2048,
+    "merge_start": 30,
+    "merge_min_overlap": 0.6,
+    "max_size": 45,
+    "block_gap": 3.0
+   }
+  },
+  {
+   "name": "U4_final_every30",
+   "layout.kind": "cube8",
+   "model.dist_power": 3.0,
+   "layout.dynamic": {
+    "method": "cluster_merge",
+    "coord_lr": 0.01,
+    "box_margin": 4.0,
+    "floor_max": 6.0,
+    "w_att": 0.01,
+    "w_floor": 1.0,
+    "merge_dist": 1.5,
+    "ovl_every": 30,
+    "ovl_samples": 2048,
+    "merge_start": 30,
+    "merge_min_overlap": 0.6,
+    "max_size": 45,
+    "block_gap": 3.0
+   }
+  },
+  {
+   "name": "U5_move_only",
+   "layout.kind": "cube8",
+   "model.dist_power": 3.0,
+   "layout.dynamic": {
+    "method": "cluster_merge",
+    "coord_lr": 0.01,
+    "box_margin": 4.0,
+    "floor_max": 6.0,
+    "w_att": 0.01,
+    "w_floor": 1.0,
+    "merge_dist": 1.5,
+    "ovl_every": 10,
+    "ovl_samples": 2048,
+    "merge_start": 100000,
+    "merge_min_overlap": 0.6,
+    "max_size": 45,
+    "block_gap": 3.0
+   }
+  },
+  {
+   "name": "U6_merge_only",
+   "layout.kind": "cube8",
+   "model.dist_power": 3.0,
+   "layout.dynamic": {
+    "method": "cluster_merge",
+    "coord_lr": 0.0,
+    "box_margin": 4.0,
+    "floor_max": 6.0,
+    "w_att": 0.01,
+    "w_floor": 1.0,
+    "merge_dist": 1.5,
+    "ovl_every": 10,
+    "ovl_samples": 2048,
+    "merge_start": 30,
+    "merge_min_overlap": 0.6,
+    "max_size": 45,
+    "block_gap": 3.0,
+    "snap_merge": true
+   }
+  }
+ ],
+ "seeds": [
+  38,
+  40,
+  42
+ ]
+}

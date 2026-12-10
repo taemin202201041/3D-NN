@@ -1,4 +1,4 @@
-# 최신모델 v2 (PyTorch, 저장소 맨 위에서 pip install -r requirements.txt). 작성자 코랩 실행: Python 3.13, torch 2.14.1, numpy 2.4.6
+# sernn v2 (PyTorch, 저장소 맨 위에서 pip install -r requirements.txt). 작성자 코랩 실행: Python 3.13, torch 2.14.1, numpy 2.4.6
 torch>=2.14
 numpy>=2.4
 scipy>=1.13        # D3 단일 노드 이동(linear_sum_assignment), 모듈 분석

@@ -26,7 +26,7 @@ local/clevrer/
 ```
 
 ```bash
-cd 최신모델
+cd sernn
 python prep.py          # local/clevrer/cache_v2/ 생성 (한 번, 약 230MB)
 ```
 

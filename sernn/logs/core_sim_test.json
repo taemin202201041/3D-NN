@@ -1,0 +1,234 @@
+{
+ "합치기만": {
+  "name": "합치기만",
+  "seed": 38,
+  "run_id": "v2_37_unified__U6_merge_only__s38__e4f84614",
+  "n": 8192,
+  "T": 38,
+  "runs": {
+   "1.0": {
+    "vals_per_step": 2457600.0,
+    "nonzero_per_step": 1023724.8157894737,
+    "bytes": 373555200,
+    "wall_s": 0.511652100016363,
+    "max_diff": 7.62939453125e-05,
+    "acc_subset": 0.8467,
+    "links_kept": 7500,
+    "links_cross": 7500
+   },
+   "0.05": {
+    "vals_per_step": 704512.0,
+    "nonzero_per_step": 326132.7105263158,
+    "bytes": 107085824,
+    "wall_s": 0.28613849997054785,
+    "max_diff": 5.626678466796875e-05,
+    "acc_subset": 0.8403,
+    "links_kept": 375,
+    "links_cross": 7500
+   }
+  }
+ },
+ "LSTM": {
+  "name": "LSTM",
+  "seed": 38,
+  "run_id": "v2_32_e5_arch__F1_E5_lstm__s38__7946e6b7",
+  "n": 8192,
+  "T": 38,
+  "runs": {
+   "1.0": {
+    "vals_per_step": 2457600.0,
+    "nonzero_per_step": 2392926.3157894737,
+    "bytes": 373555200,
+    "wall_s": 0.7784520999994129,
+    "max_diff": 1.519918441772461e-06,
+    "acc_subset": 0.8446,
+    "links_kept": 7500,
+    "links_cross": 7500
+   },
+   "0.05": {
+    "vals_per_step": 1196032.0,
+    "nonzero_per_step": 1164557.4736842106,
+    "bytes": 181796864,
+    "wall_s": 0.6348340999684297,
+    "max_diff": 5.587935447692871e-07,
+    "acc_subset": 0.4293,
+    "links_kept": 375,
+    "links_cross": 7500
+   }
+  }
+ },
+ "일반 RNN": {
+  "name": "일반 RNN",
+  "seed": 42,
+  "run_id": "v2_32_e5_arch__F2_E5_rnn_g0__s42__15264378",
+  "n": 8192,
+  "T": 38,
+  "runs": {
+   "1.0": {
+    "vals_per_step": 2457600.0,
+    "nonzero_per_step": 1334709.8684210526,
+    "bytes": 373555200,
+    "wall_s": 0.5318595000426285,
+    "max_diff": 3.0517578125e-05,
+    "acc_subset": 0.8493,
+    "links_kept": 7500,
+    "links_cross": 7500
+   },
+   "0.05": {
+    "vals_per_step": 1695744.0,
+    "nonzero_per_step": 904992.2105263158,
+    "bytes": 257753088,
+    "wall_s": 0.39117140002781525,
+    "max_diff": 3.814697265625e-06,
+    "acc_subset": 0.3487,
+    "links_kept": 375,
+    "links_cross": 7500
+   }
+  }
+ },
+ "최종": {
+  "name": "최종",
+  "seed": 38,
+  "run_id": "v2_33_act_train__V0_D2_P3_merge_cap45_act_train__s38__51af1f16",
+  "n": 8192,
+  "T": 38,
+  "runs": {
+   "1.0": {
+    "vals_per_step": 2457600.0,
+    "nonzero_per_step": 1193346.0,
+    "bytes": 373555200,
+    "wall_s": 0.453480199968908,
+    "max_diff": 5.340576171875e-05,
+    "acc_subset": 0.8469,
+    "links_kept": 7500,
+    "links_cross": 7500
+   },
+   "0.05": {
+    "vals_per_step": 1417216.0,
+    "nonzero_per_step": 803059.5789473684,
+    "bytes": 215416832,
+    "wall_s": 0.37002420000499114,
+    "max_diff": 9.5367431640625e-06,
+    "acc_subset": 0.2212,
+    "links_kept": 375,
+    "links_cross": 7500
+   }
+  }
+ },
+ "노드 하나씩": {
+  "name": "노드 하나씩",
+  "seed": 38,
+  "run_id": "v2_39_p3_dynamic__N2_single_node_migrate_p3__s38__d1f7e235",
+  "n": 8192,
+  "T": 38,
+  "runs": {
+   "1.0": {
+    "vals_per_step": 2457600.0,
+    "nonzero_per_step": 938159.052631579,
+    "bytes": 373555200,
+    "wall_s": 0.4902429000358097,
+    "max_diff": 6.103515625e-05,
+    "acc_subset": 0.8333,
+    "links_kept": 7500,
+    "links_cross": 7500
+   },
+   "0.05": {
+    "vals_per_step": 851968.0,
+    "nonzero_per_step": 434757.44736842107,
+    "bytes": 129499136,
+    "wall_s": 0.27887869998812675,
+    "max_diff": 6.103515625e-05,
+    "acc_subset": 0.7758,
+    "links_kept": 375,
+    "links_cross": 7500
+   }
+  }
+ },
+ "정육면체 γ 0.1": {
+  "name": "정육면체 γ 0.1",
+  "seed": 38,
+  "run_id": "v2_38_gamma__G01_P3_gamma0_1__s38__109776b4",
+  "n": 8192,
+  "T": 38,
+  "runs": {
+   "1.0": {
+    "vals_per_step": 2457600.0,
+    "nonzero_per_step": 920157.3157894737,
+    "bytes": 373555200,
+    "wall_s": 0.4259207000141032,
+    "max_diff": 9.1552734375e-05,
+    "acc_subset": 0.8238,
+    "links_kept": 7500,
+    "links_cross": 7500
+   },
+   "0.05": {
+    "vals_per_step": 1040384.0,
+    "nonzero_per_step": 493328.9210526316,
+    "bytes": 158138368,
+    "wall_s": 0.2783606000011787,
+    "max_diff": 0.0001373291015625,
+    "acc_subset": 0.8251,
+    "links_kept": 375,
+    "links_cross": 7500
+   }
+  }
+ },
+ "정육면체 γ 0.03": {
+  "name": "정육면체 γ 0.03",
+  "seed": 42,
+  "run_id": "v2_27_e5_power__P3_E5_dist_pow3__s42__743d61b4",
+  "n": 8192,
+  "T": 38,
+  "runs": {
+   "1.0": {
+    "vals_per_step": 2457600.0,
+    "nonzero_per_step": 993256.0263157894,
+    "bytes": 373555200,
+    "wall_s": 0.42876739997882396,
+    "max_diff": 5.7220458984375e-05,
+    "acc_subset": 0.8472,
+    "links_kept": 7500,
+    "links_cross": 7500
+   },
+   "0.05": {
+    "vals_per_step": 1114112.0,
+    "nonzero_per_step": 557151.1315789474,
+    "bytes": 169345024,
+    "wall_s": 0.32935790001647547,
+    "max_diff": 6.103515625e-05,
+    "acc_subset": 0.8429,
+    "links_kept": 375,
+    "links_cross": 7500
+   }
+  }
+ },
+ "정육면체 γ 0.01": {
+  "name": "정육면체 γ 0.01",
+  "seed": 38,
+  "run_id": "v2_38_gamma__G001_P3_gamma0_01__s38__3d2a5cbc",
+  "n": 8192,
+  "T": 38,
+  "runs": {
+   "1.0": {
+    "vals_per_step": 2457600.0,
+    "nonzero_per_step": 1100492.5263157894,
+    "bytes": 373555200,
+    "wall_s": 0.5032911000307649,
+    "max_diff": 9.1552734375e-05,
+    "acc_subset": 0.8453,
+    "links_kept": 7500,
+    "links_cross": 7500
+   },
+   "0.05": {
+    "vals_per_step": 1171456.0,
+    "nonzero_per_step": 630738.4736842106,
+    "bytes": 178061312,
+    "wall_s": 0.28872289997525513,
+    "max_diff": 0.000152587890625,
+    "acc_subset": 0.7825,
+    "links_kept": 375,
+    "links_cross": 7500
+   }
+  }
+ }
+}

@@ -1,0 +1,67 @@
+{
+ "experiment": "v2_39_p3_dynamic",
+ "description": "12/08 발표 8장 동적 모델을 모두 3제곱으로 맞춤(로컬 RTX 4070 Ti). v2_37과 같은 설정(E5 입력, 15,000개, 120 epoch, γ 0.03, 같은 1단계 인코더, act_split train)에 model.dist_power 3. N1 정사면체 + 좌표 학습, N2 노드 하나씩 옮기기(v2_30 D3_P3와 같음, s38은 코랩 결과가 있어 s40/42만), N3 벡터 스왑: 8곳에서 시작, A 군집 노드가 B 쪽으로, B 군집 노드가 A 쪽으로 끌리면(기울기 방향 cos 0.5 이상) 둘을 맞바꿈, epoch마다 최대 10쌍. N4 정육면체 8곳(군집 8개) + 좌표 학습(정사면체와 같은 방식).",
+ "set": {
+  "model.obj": {
+   "feat": "concat",
+   "pair": true
+  },
+  "train.act_split": "train",
+  "model.dist_power": 3.0
+ },
+ "variants": [
+  {
+   "name": "N1_tetra_position_p3",
+   "layout.kind": "tetra",
+   "layout.dynamic": {
+    "method": "position",
+    "coord_lr": 0.01,
+    "start_epoch": 1,
+    "repulsion": 0.01,
+    "min_dist": 0.5
+   }
+  },
+  {
+   "name": "N2_single_node_migrate_p3",
+   "layout.kind": "cube8",
+   "layout.dynamic": {
+    "method": "migrate",
+    "migrate_epochs": [
+     10
+    ],
+    "role_samples": 4096,
+    "coord_lr": 0.01,
+    "repulsion": 0.01,
+    "min_dist": 0.5,
+    "refine": true,
+    "refine_radius": 2.0
+   }
+  },
+  {
+   "name": "N3_vector_swap_p3",
+   "layout.kind": "cube8",
+   "layout.dynamic": {
+    "method": "vector_swap",
+    "start_epoch": 1,
+    "cos_min": 0.5,
+    "max_pairs": 10
+   }
+  },
+  {
+   "name": "N4_cube8_position_p3",
+   "layout.kind": "cube8",
+   "layout.dynamic": {
+    "method": "position",
+    "coord_lr": 0.01,
+    "start_epoch": 1,
+    "repulsion": 0.01,
+    "min_dist": 0.5
+   }
+  }
+ ],
+ "seeds": [
+  38,
+  40,
+  42
+ ]
+}

@@ -1,0 +1,15 @@
+{
+ "experiment": "v2_38_gamma",
+ "description": "12/08 γ별 자기연결 비교(로컬 RTX 4070 Ti). v2_27 P3와 같은 설정(E5 입력, 8곳 배치 고정, 거리 3제곱, 기존 1단계 인코더, 영상 15,000개, 120 epoch)에서 γ만 0.01 / 0.03 / 0.1로 바꿈. γ 0.03은 P3 가중치가 로컬에 없어 다시 돌림. γ 0은 F2 일반 RNN을 씀.",
+ "set": {
+  "layout.kind": "cube8",
+  "model.obj": {"feat": "concat", "pair": true},
+  "model.dist_power": 3.0
+ },
+ "variants": [
+  {"name": "G01_P3_gamma0_1", "reg.gamma": 0.1},
+  {"name": "G001_P3_gamma0_01", "reg.gamma": 0.01},
+  {"name": "G003_P3_gamma0_03", "reg.gamma": 0.03}
+ ],
+ "seeds": [38, 40, 42]
+}

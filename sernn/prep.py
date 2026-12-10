@@ -1,4 +1,4 @@
-"""v2 data cache (03_최신모델_v2_명세.md §2): NS-DR proposals -> slot table, natural-language questions.
+"""v2 data cache (03_sernn_v2_명세.md §2): NS-DR proposals -> slot table, natural-language questions.
 
     python prep.py            builds ../local/clevrer/cache_v2/ (once)
 
@@ -61,7 +61,8 @@ def _zip():
 
 
 def video_table(scene: int) -> tuple[np.ndarray, list]:
-    doc = json.loads(_zip().read(f"proposal_{scene:05d}.json"))
+    pdir = os.environ.get("PROPOSAL_DIR")   # local copy of the NS-DR processed proposals (same content, files named sim_XXXXX.json)
+    doc = json.loads(Path(pdir, f"sim_{scene:05d}.json").read_text(encoding="utf-8")) if pdir else json.loads(_zip().read(f"proposal_{scene:05d}.json"))
     frames = {fr["frame_index"]: fr["objects"] for fr in doc["frames"]}
     count, first = {}, {}
     for f in sorted(frames):
