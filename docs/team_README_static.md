@@ -50,13 +50,13 @@
 
 설계 결정: [docs/decisions/](../docs/decisions/)
 
-> 위 표는 11월 초기(TensorFlow) 코드 기준이다. 12/05부터 저장소의 코드는 [최신모델/](최신모델/)의 PyTorch v2(정적 모듈화 seRNN: 질문 조건 인코더 + 노드 100개 코어 + 군집 배치·공간 벌점)이며, 구성은 [최신모델/README.md](최신모델/README.md)에 있다. 초기 코드(`src/정적_모델`, `src/동적_모델`)는 커밋 `0e6b9ce`에서 볼 수 있다.
+> 위 표는 11월 초기(TensorFlow) 코드 기준이다. 12/05부터 저장소의 코드는 [최신모델/](../sernn/)의 PyTorch v2(정적 모듈화 seRNN: 질문 조건 인코더 + 노드 100개 코어 + 군집 배치·공간 벌점)이며, 구성은 [최신모델/README.md](../sernn/README.md)에 있다. 초기 코드(`src/정적_모델`, `src/동적_모델`)는 커밋 `0e6b9ce`에서 볼 수 있다.
 
 ## 저장소 구조
 
 | 경로 | 무엇이 있나 |
 |---|---|
-| `최신모델/` | 최신 모델 v2 코드·설정·1단계 인코더·코랩 노트북·실행 기록 ledger. 실행 방법은 [최신모델/README.md](최신모델/README.md) |
+| `최신모델/` | 최신 모델 v2 코드·설정·1단계 인코더·코랩 노트북·실행 기록 ledger. 실행 방법은 [최신모델/README.md](../sernn/README.md) |
 | `experiments/` | 실험 묶음 목록과 조건 |
 | `docs/plan/` | 연구 계획 |
 | `docs/decisions/` | 설계 결정 기록 |
@@ -72,7 +72,7 @@
 
 - Python 3.13 이상, PyTorch 2.14 이상 (`requirements.txt`)
 - CPU로 동작한다. 전체 학습은 GPU(Colab T4 등)를 권한다
-- 데이터: CLEVRER 질문 파일 2개(train·validation)와 `derender_proposals.zip` — 받는 곳은 [최신모델/README.md](최신모델/README.md)
+- 데이터: CLEVRER 질문 파일 2개(train·validation)와 `derender_proposals.zip` — 받는 곳은 [최신모델/README.md](../sernn/README.md)
 
 ### 설치와 실행
 
@@ -88,7 +88,7 @@ python train.py --exp config/v2_33_act_train.json --dry-run   # 설정·실행 I
 python train.py --exp config/v2_33_act_train.json --seeds 40                 --set train.encoder="enc_shared/v2_00_stage1__pool__s38__0b1b5f00.pt"
 ```
 
-자세한 사용법: [최신모델/README.md](최신모델/README.md)
+자세한 사용법: [최신모델/README.md](../sernn/README.md)
 
 ## 결과와 평가
 
