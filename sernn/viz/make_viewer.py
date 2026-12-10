@@ -14,12 +14,14 @@ The HTML embeds the data, so the local file opens offline; the published page fe
 """
 from __future__ import annotations
 
+import os as _os, sys as _sys; from pathlib import Path as _P  # run from sernn/ so imports and relative paths work
+_H = _P(__file__).resolve().parent; _ROOT = _H.parent if _H.name in ('analysis', 'viz', 'tools') else _H; _sys.path[:0] = [str(_ROOT), str(_ROOT / 'viz')]; _os.chdir(_ROOT)
 import json
 from pathlib import Path
 
 import numpy as np
 
-HERE = Path(__file__).resolve().parent
+HERE = _ROOT  # sernn/
 OUT = HERE / "viewer"
 G1 = Path("G:/내 드라이브/딥러닝_1팀_CLEVRER/정적_모듈화_v2/results_계정1")     # Drive sync of account 1 (newest)
 SOURCES = [("계정1", G1 if G1.exists() else HERE / "results_mirror" / "results_계정1"),
@@ -102,7 +104,7 @@ def main():
     runs = build()
     data = json.dumps(runs, ensure_ascii=False, separators=(",", ":"))
     (OUT / "viewer_data.json").write_text(data, encoding="utf-8")
-    page = (HERE / "viewer_template.html").read_text(encoding="utf-8")
+    page = (Path(__file__).resolve().parent / "viewer_template.html").read_text(encoding="utf-8")
     inline = page.replace("/*INLINE_DATA*/", f"window.VIEWER_DATA = {data};")
     (OUT / "결과_시각화.html").write_text(inline, encoding="utf-8")
     (OUT / "index.html").write_text(inline, encoding="utf-8")       # published version: data inline too (fetch failed in the artifact)

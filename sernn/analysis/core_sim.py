@@ -9,6 +9,8 @@ comm_budget.py: all within-core links + the strongest `budget` share of the betw
 Inputs to the core (x @ K + b, or the LSTM input projection) are computed once centrally and handed to each process,
 so only the recurrent traffic is measured. CPU only.
     python core_sim.py [--n 4096] [--budgets 1,0.1,0.05] -> logs/core_sim.json"""
+import os as _os, sys as _sys; from pathlib import Path as _P  # run from sernn/ so imports and relative paths work
+_H = _P(__file__).resolve().parent; _ROOT = _H.parent if _H.name in ('analysis', 'viz', 'tools') else _H; _sys.path[:0] = [str(_ROOT), str(_ROOT / 'viz')]; _os.chdir(_ROOT)
 import argparse, json, time, statistics, threading
 import multiprocessing as mp
 from pathlib import Path

@@ -11,12 +11,14 @@ are skipped). Account 2 reuses account 1's stage-1 encoder through a shared Driv
 
 from __future__ import annotations
 
+import os as _os, sys as _sys; from pathlib import Path as _P  # run from sernn/ so imports and relative paths work
+_H = _P(__file__).resolve().parent; _ROOT = _H.parent if _H.name in ('analysis', 'viz', 'tools') else _H; _sys.path[:0] = [str(_ROOT), str(_ROOT / 'viz')]; _os.chdir(_ROOT)
 import json
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-CODE = ["prep.py", "rle.py", "model.py", "train.py", "lesion.py", "module_analysis.py", "plot_modules.py", "contrib.py",
-        "node_need.py"]
+HERE = _ROOT  # sernn/
+CODE = ["prep.py", "rle.py", "model.py", "train.py", "analysis/lesion.py", "module_analysis.py", "viz/plot_modules.py", "contrib.py",
+        "analysis/node_need.py"]
 DRIVE = "/content/drive/MyDrive/딥러닝_1팀_CLEVRER/정적_모듈화_v2"
 URLS = {"raw/train.json": "https://data.csail.mit.edu/clevrer/questions/train.json",
         "raw/validation.json": "https://data.csail.mit.edu/clevrer/questions/validation.json",
@@ -105,7 +107,7 @@ def code(t):
 
 def build(acct: str, plan: dict | None = None, tag: str = ""):
     plan = plan or PLANS[acct]
-    files = {n: (HERE / n).read_text(encoding="utf-8") for n in CODE}
+    files = {Path(n).name: (HERE / n).read_text(encoding="utf-8") for n in CODE}
     base = json.loads((HERE / "config/base.json").read_text(encoding="utf-8"))
     base["paths"] = {"cache": "/content/clevrer/cache_v2", "results_dir": f"{DRIVE}/results_{acct}"}
     files["config/base.json"] = json.dumps(base, indent=2, ensure_ascii=False)

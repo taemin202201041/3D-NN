@@ -4,6 +4,8 @@ best of 5 seeds - same as core_cut.py), keep every within-core connection and on
 (by |W|) of the between-core connections, zero the rest, and score the test split.
 budget 1.0 = original model, 0.0 = cores never talk to each other.
     python comm_budget.py [--budgets 1,0.5,0.2,0.1,0.05,0]   -> logs/comm_budget.json"""
+import os as _os, sys as _sys; from pathlib import Path as _P  # run from sernn/ so imports and relative paths work
+_H = _P(__file__).resolve().parent; _ROOT = _H.parent if _H.name in ('analysis', 'viz', 'tools') else _H; _sys.path[:0] = [str(_ROOT), str(_ROOT / 'viz')]; _os.chdir(_ROOT)
 import argparse, json
 from pathlib import Path
 import numpy as np, torch, networkx as nx

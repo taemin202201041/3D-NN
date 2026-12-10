@@ -34,6 +34,8 @@ python prep.py          # local/clevrer/cache_v2/ 생성 (한 번, 약 230MB)
 
 ## 2. 실행
 
+> 폴더: 학습 코어(`prep.py`, `precompute.py`, `train.py`, `model.py`, `contrib.py`, `module_analysis.py`, `rle.py`)는 이 폴더에, 분석은 `analysis/`, 시각화는 `viz/`, 보조 도구는 `tools/`에 있다. 하위 폴더 스크립트도 `sernn/`에서 `python analysis/comm_budget.py`처럼 실행한다(스크립트가 스스로 `sernn/` 기준으로 경로를 잡는다).
+
 ```bash
 # 설정 확인만 (실행 ID 출력)
 python train.py --exp config/v2_33_act_train.json --dry-run
@@ -76,13 +78,13 @@ python train.py --exp config/v2_36_stage1_act_train.json --only R4_D2_P3_merge_c
 
 | 파일 | 내용 |
 |---|---|
-| `cluster_final_check.py` | 군집 끄기 vs 같은 크기 무작위 끄기, 꺼진 노드, 특이성 (검증 20,000개) |
-| `plot_cluster_task.py` | 군집 × 과제 영향 히트맵 |
-| `module_analysis.py`, `plot_modules.py`, `lesion.py` | 특화 노드·공간 응집도·구조-역할 NMI, 손상 분석 |
-| `shuffle_check.py`, `fairness_check.py` | 영상 섞기·누수 점검 |
-| `speed_check.py` | 학습 step 시간 분해, 속도 개선 시 결과 동일 여부 |
-| `make_viewer.py` + `viewer_template.html` | 3D 노드·연결 뷰어 |
-| `make_colab.py` | 코랩 노트북 생성 (`notebooks/`는 11차 노트북) |
+| `analysis/cluster_final_check.py` | 군집 끄기 vs 같은 크기 무작위 끄기, 꺼진 노드, 특이성 (검증 20,000개) |
+| `viz/plot_cluster_task.py` | 군집 × 과제 영향 히트맵 |
+| `module_analysis.py`, `viz/plot_modules.py`, `analysis/lesion.py` | 특화 노드·공간 응집도·구조-역할 NMI, 손상 분석 |
+| `analysis/shuffle_check.py`, `analysis/fairness_check.py` | 영상 섞기·누수 점검 |
+| `analysis/speed_check.py` | 학습 step 시간 분해, 속도 개선 시 결과 동일 여부 |
+| `viz/make_viewer.py` + `viz/viewer_template.html` | 3D 노드·연결 뷰어 |
+| `tools/make_colab.py` | 코랩 노트북 생성 (`notebooks/`는 11차 노트북) |
 
 ## 6. 폴더
 

@@ -16,13 +16,15 @@ Categories: 0 count 1 exist 2 color 3 shape 4 material 5 explanatory 6 predictiv
 """
 from __future__ import annotations
 
+import os as _os, sys as _sys; from pathlib import Path as _P  # run from sernn/ so imports and relative paths work
+_H = _P(__file__).resolve().parent; _ROOT = _H.parent if _H.name in ('analysis', 'viz', 'tools') else _H; _sys.path[:0] = [str(_ROOT), str(_ROOT / 'viz')]; _os.chdir(_ROOT)
 import argparse
 import json
 from pathlib import Path
 
 import numpy as np
 
-HERE = Path(__file__).resolve().parent
+HERE = _ROOT  # sernn/
 
 
 def main():

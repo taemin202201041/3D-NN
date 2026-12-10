@@ -1,6 +1,8 @@
 """12/10 memory test: replace the video part of the first k input steps with another test sample's (question kept),
 score the test split. A model that still uses the early frames at the end loses more -> bigger drop = longer memory.
     python mem_test.py -> logs/mem_test.json"""
+import os as _os, sys as _sys; from pathlib import Path as _P  # run from sernn/ so imports and relative paths work
+_H = _P(__file__).resolve().parent; _ROOT = _H.parent if _H.name in ('analysis', 'viz', 'tools') else _H; _sys.path[:0] = [str(_ROOT), str(_ROOT / 'viz')]; _os.chdir(_ROOT)
 import json
 from pathlib import Path
 import numpy as np, torch

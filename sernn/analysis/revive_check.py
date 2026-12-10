@@ -7,6 +7,8 @@ corr = correlation of the node's per-sample mean |h| with its source node's (1 =
 """
 from __future__ import annotations
 
+import os as _os, sys as _sys; from pathlib import Path as _P  # run from sernn/ so imports and relative paths work
+_H = _P(__file__).resolve().parent; _ROOT = _H.parent if _H.name in ('analysis', 'viz', 'tools') else _H; _sys.path[:0] = [str(_ROOT), str(_ROOT / 'viz')]; _os.chdir(_ROOT)
 import argparse
 import json
 from collections import defaultdict

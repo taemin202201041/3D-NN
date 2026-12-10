@@ -11,6 +11,8 @@ with the saved weights (inference only) to get mean |activity| per category.
 """
 
 from __future__ import annotations
+import os as _os, sys as _sys; from pathlib import Path as _P  # run from sernn/ so imports and relative paths work
+_H = _P(__file__).resolve().parent; _ROOT = _H.parent if _H.name in ('analysis', 'viz', 'tools') else _H; _sys.path[:0] = [str(_ROOT), str(_ROOT / 'viz')]; _os.chdir(_ROOT)
 
 import json
 import shutil
@@ -20,7 +22,7 @@ from pathlib import Path
 
 import numpy as np
 
-HERE = Path(__file__).resolve().parent
+HERE = _ROOT  # sernn/
 sys.path.insert(0, str(HERE))
 DRIVE = Path("G:/내 드라이브/딥러닝_1팀_CLEVRER/정적_모듈화_v2")
 MIRROR = HERE / "results_mirror"

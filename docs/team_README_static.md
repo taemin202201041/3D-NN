@@ -114,7 +114,7 @@ python train.py --exp config/v2_33_act_train.json --seeds 40                 --s
 - **출처:** CLEVRER (Yi et al., ICLR 2020). 물체 충돌을 담은 합성 영상 20,000개와 질문 약 30만 개다. 질문 유형은 서술형·설명형·예측형·반사실형 네 가지다.
 - **사용 범위:** 공식 train(영상 0–9999)과 validation(10000–14999)의 주석·질문. 공식 test는 정답이 공개되지 않아 쓰지 않는다. 영상(mp4)은 쓰지 않는다.
 - **분할:** 영상 단위로 나눈다(같은 영상의 질문은 한 구간에만 들어간다).
-- **재배포:** 데이터는 저장소에 넣지 않는다. 받는 방법은 [data/README.md](../data/README.md)에 있다.
+- **재배포:** 데이터는 저장소에 넣지 않는다. 받는 방법은 [data/README.md](data.md)에 있다.
 
 ## 기여와 사용한 도구
 
@@ -145,4 +145,4 @@ python train.py --exp config/v2_33_act_train.json --seeds 40                 --s
 
 - Achterberg et al. (2023). Spatially-embedded recurrent neural networks reveal widespread links between structural and functional neuroscience findings. *Nature Machine Intelligence* 5. — 기준 모델과 공간 벌점
 - Yi et al. (2020). CLEVRER: Collision Events for Video Representation and Reasoning. *ICLR 2020*. — 데이터셋
-- 전체 목록: [references/README.md](../references/README.md)
+- 전체 목록: [references/README.md](references.md)

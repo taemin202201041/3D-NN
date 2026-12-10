@@ -3,10 +3,12 @@
 SNN-to-neuromorphic mapping heuristic, e.g. SpiNeMap). Communication share = |W| crossing cores / total off-diagonal
 |W| (each step every node sends its activity to every target it is connected to). Random split = (K-1)/K.
     python core_cut.py"""
+import os as _os, sys as _sys; from pathlib import Path as _P  # run from sernn/ so imports and relative paths work
+_H = _P(__file__).resolve().parent; _ROOT = _H.parent if _H.name in ('analysis', 'viz', 'tools') else _H; _sys.path[:0] = [str(_ROOT), str(_ROOT / 'viz')]; _os.chdir(_ROOT)
 import glob, json
 from pathlib import Path
 import numpy as np, torch, networkx as nx
-HERE = Path(__file__).resolve().parent
+HERE = _ROOT  # sernn/
 PATS = [("LSTM", "F1_E5_lstm"), ("일반 RNN", "F2_E5_rnn_g0"), ("seRNN 격자", "F3_E5_sernn_grid_d3"),
         ("정육면체 (정적)", "v2_27_e5_power__P3_E5_dist_pow3"), ("정사면체 + 좌표", "N1_tetra"), ("노드 하나씩", "N2_single"),
         ("정육면체 + 좌표", "N4_cube8"), ("스왑", "N3_vector"), ("최종", "V0_D2_P3_merge_cap45_act_train"), ("합치기만", "U6_merge_only")]

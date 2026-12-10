@@ -12,6 +12,8 @@ One figure per run, 5 panels:
 
 from __future__ import annotations
 
+import os as _os, sys as _sys; from pathlib import Path as _P  # run from sernn/ so imports and relative paths work
+_H = _P(__file__).resolve().parent; _ROOT = _H.parent if _H.name in ('analysis', 'viz', 'tools') else _H; _sys.path[:0] = [str(_ROOT), str(_ROOT / 'viz')]; _os.chdir(_ROOT)
 import argparse
 import json
 import sys
@@ -23,7 +25,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-HERE = Path(__file__).resolve().parent
+HERE = _ROOT  # sernn/
 sys.path.insert(0, str(HERE))
 from module_analysis import QT, node_level  # noqa: E402
 

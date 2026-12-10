@@ -60,13 +60,13 @@
 
 | 스크립트 | 무엇을 재나 |
 |---|---|
-| [module_all.py](sernn/module_all.py) | 군집이 없는 모델(LSTM·RNN)까지 같은 방식으로 모듈성 Q 계산 |
-| [cluster_eval.py](sernn/cluster_eval.py) | 군집 하나를 끄면 질문 유형별로 얼마나 떨어지는지 (같은 크기 무작위 끄기와 비교) |
-| [comm_budget.py](sernn/comm_budget.py), [core_cut.py](sernn/core_cut.py) | 은닉층을 코어 4개로 나누고 코어 사이 연결을 일부만 남겼을 때의 정확도 |
-| [core_sim.py](sernn/core_sim.py) | 실제 CPU 프로세스 4개에 나눠 돌리며 주고받는 데이터 양·시간 측정 |
-| [mem_test.py](sernn/mem_test.py), [memory_check.py](sernn/memory_check.py) | 앞 k단계 영상을 다른 영상으로 바꿔 얼마나 오래 기억하는지 |
-| [infer_time.py](sernn/infer_time.py), [unify.py](sernn/unify.py) | 추론 시간, 여러 장비 ledger를 seed별 한 표로 통합 |
-| [make_multi_viewer.py](sernn/make_multi_viewer.py) | 학습된 뉴런 좌표·연결·활성을 3D 인터랙티브 HTML로 내보냄 |
+| [module_all.py](sernn/analysis/module_all.py) | 군집이 없는 모델(LSTM·RNN)까지 같은 방식으로 모듈성 Q 계산 |
+| [cluster_eval.py](sernn/analysis/cluster_eval.py) | 군집 하나를 끄면 질문 유형별로 얼마나 떨어지는지 (같은 크기 무작위 끄기와 비교) |
+| [comm_budget.py](sernn/analysis/comm_budget.py), [core_cut.py](sernn/analysis/core_cut.py) | 은닉층을 코어 4개로 나누고 코어 사이 연결을 일부만 남겼을 때의 정확도 |
+| [core_sim.py](sernn/analysis/core_sim.py) | 실제 CPU 프로세스 4개에 나눠 돌리며 주고받는 데이터 양·시간 측정 |
+| [mem_test.py](sernn/analysis/mem_test.py), [memory_check.py](sernn/analysis/memory_check.py) | 앞 k단계 영상을 다른 영상으로 바꿔 얼마나 오래 기억하는지 |
+| [infer_time.py](sernn/analysis/infer_time.py), [unify.py](sernn/tools/unify.py) | 추론 시간, 여러 장비 ledger를 seed별 한 표로 통합 |
+| [make_multi_viewer.py](sernn/viz/make_multi_viewer.py) | 학습된 뉴런 좌표·연결·활성을 3D 인터랙티브 HTML로 내보냄 |
 
 ## 3. 결과
 
@@ -109,38 +109,40 @@ CPU 프로세스 4개로 실제로 나눠 돌리면(시험 8,192문제), 최종 
 ## 5. 저장소 구조
 
 ```text
-├── sernn/                  # PyTorch 코드 (학습·분석·시각화가 한 폴더에서 import됨)
-│   ├── prep.py, precompute.py, train.py, model.py    # 데이터 캐시, 학습 (팀 공유 파이프라인 + 동적 좌표 확장)
-│   ├── module_all.py, cluster_eval.py, comm_budget.py, core_cut.py, core_sim.py, mem_test.py, ...  # 내 분석
-│   ├── config/             # 실험 설정 JSON (v2_00 - v2_39). 최종: v2_37_unified.json → U6_merge_only
-│   ├── enc_shared/         # 1단계 사전학습 입력 인코더 (작은 .pt)
-│   ├── results/            # 내 로컬 실행 ledger.jsonl + 실행별 결과 JSON (가중치 제외)
-│   ├── results_ref/        # 팀원 Colab 실행 ledger
-│   ├── logs/               # 분석 결과 JSON (모듈성·군집 끄기·통신·기억·추론 시간)
-│   └── notebooks/          # Colab 실행 노트북
-├── viewer/                 # 3D 인터랙티브 뷰어 (단일 HTML)
+├── README.md, requirements.txt
+├── sernn/                      # PyTorch 코드
+│   ├── prep.py, precompute.py, train.py, model.py, contrib.py, module_analysis.py, rle.py   # 데이터 캐시·학습 코어
+│   ├── analysis/               # 분석: 모듈성·군집 끄기·통신 예산·코어 4개 실행·기억·추론 시간
+│   ├── viz/                    # 3D 뷰어 생성, 모듈·과제 그림
+│   ├── tools/                  # 결과 통합, Colab 노트북 생성 등 보조 도구
+│   ├── config/                 # 실험 설정 JSON (v2_00 - v2_39). 최종: v2_37_unified.json → U6_merge_only
+│   ├── enc_shared/             # 1단계 사전학습 입력 인코더 (작은 .pt)
+│   ├── results/, results_ref/  # 실행 ledger와 실행별 결과 JSON (가중치 제외), 팀 Colab ledger
+│   ├── logs/                   # 분석 결과 JSON
+│   └── notebooks/              # Colab 실행 노트북
+├── viewer/                     # 3D 인터랙티브 뷰어 (단일 HTML)
 ├── docs/
-│   ├── experiment_log_dynamic.md   # 내 실험 기록 전체 (160여 개 실험: 이유·변경·결과·다음 결정)
+│   ├── experiment_log_dynamic.md   # 내 실험 기록 전체 (160여 개 실험)
 │   ├── team_README_static.md       # 팀원의 정적 좌표 실험 README (원본 보존)
-│   ├── decisions/, meetings/, notes/, plan/, images/
-├── experiments/JUN/        # 다른 팀원 실험 결과
-├── archive/k_series/       # v2 이전 내 파이프라인(k1-k11, NS-DR 검출 입력)과 결과
-├── data/README.md          # 데이터 받는 법 (데이터는 포함하지 않음)
-└── references/README.md
+│   ├── data.md, references.md      # 데이터 받는 법, 참고 문헌
+│   └── decisions/, meetings/, notes/, plan/, images/
+└── archive/
+    ├── k_series/               # v2 이전 내 파이프라인(k1-k11, NS-DR 검출 입력)과 결과
+    └── team_experiments/       # 11월 팀 실험 목록과 다른 팀원 결과(JUN)
 ```
 
 ## 6. 실행
 
 ```bash
 pip install -r requirements.txt
-# CLEVRER 질문 파일과 derender_proposals.zip을 local/clevrer/에 둔다 (data/README.md, sernn/README.md 참고)
+# CLEVRER 질문 파일과 derender_proposals.zip을 local/clevrer/에 둔다 (docs/data.md, sernn/README.md 참고)
 cd sernn
 python prep.py                                           # 데이터 캐시 (한 번)
 python train.py --exp config/v2_37_unified.json --only U6_merge_only --seeds 38 \
                 --set train.encoder="enc_shared/v2_00_stage1__pool__s38__0b1b5f00.pt"
-python module_all.py                                     # 모듈성 Q
-python comm_budget.py                                    # 통신 예산 실험
-python make_multi_viewer.py                              # viewer/seRNN_3D_viewer.html 생성
+python analysis/module_all.py                                     # 모듈성 Q
+python analysis/comm_budget.py                                    # 통신 예산 실험
+python viz/make_multi_viewer.py                              # viewer/seRNN_3D_viewer.html 생성
 ```
 
 GPU 1장(RTX 4070 Ti)에서 최종 모델 1회 학습은 최대 약 2시간(120 epoch × 66초, 검증이 30 epoch 동안 오르지 않으면 조기 종료)입니다.

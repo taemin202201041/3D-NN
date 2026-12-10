@@ -1,6 +1,8 @@
 """12/08: data for the interactive 3D viewer (deck slide 9). Seed-40 runs: grid, 8-corner static (2nd power), move only,
 merge only, final. Per node: start / end coordinates, start / end cluster, dead flag, mean |h| on 8 tasks.
 Per cluster: 8-task lesion drop (from logs/cluster_eval*.json). Edges: strongest |W_eff| off-diagonal."""
+import os as _os, sys as _sys; from pathlib import Path as _P  # run from sernn/ so imports and relative paths work
+_H = _P(__file__).resolve().parent; _ROOT = _H.parent if _H.name in ('analysis', 'viz', 'tools') else _H; _sys.path[:0] = [str(_ROOT), str(_ROOT / 'viz')]; _os.chdir(_ROOT)
 import glob, json
 import numpy as np, torch
 from contrib import run_pass

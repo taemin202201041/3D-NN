@@ -2,6 +2,8 @@
 3 runs at a time). Same settings; run ids differ only by the encoder path string in the config hash.
 
     python unify.py  -> logs/unified.json + printed table"""
+import os as _os, sys as _sys; from pathlib import Path as _P  # run from sernn/ so imports and relative paths work
+_H = _P(__file__).resolve().parent; _ROOT = _H.parent if _H.name in ('analysis', 'viz', 'tools') else _H; _sys.path[:0] = [str(_ROOT), str(_ROOT / 'viz')]; _os.chdir(_ROOT)
 import glob
 import json
 import statistics as st
